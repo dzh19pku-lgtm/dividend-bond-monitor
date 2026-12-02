@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-12-02T10:45:51.508202+00:00",
-  "finished_at": "2026-12-02T10:45:58+00:00",
+  "started_at": "2026-12-02T11:46:11.763050+00:00",
+  "finished_at": "2026-12-02T11:46:20+00:00",
   "expected_date": "2026-12-02",
   "state": "degraded",
   "sources": {
@@ -29,7 +29,7 @@
       "state": "stale_or_quarantined"
     },
     "chinabond_cgb_10y": {
-      "added": 1,
+      "added": 0,
       "quarantined": 0,
       "latest_date": "2026-12-02",
       "state": "current"
