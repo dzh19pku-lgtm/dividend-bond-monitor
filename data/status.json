@@ -1,47 +1,47 @@
 {
-  "started_at": "2026-12-02T11:46:11.763050+00:00",
-  "finished_at": "2026-12-02T11:46:20+00:00",
-  "expected_date": "2026-12-02",
-  "state": "degraded",
+  "started_at": "2026-12-03T13:11:49.590282+00:00",
+  "finished_at": "2026-12-03T13:12:02+00:00",
+  "expected_date": "2026-12-03",
+  "state": "current",
   "sources": {
     "csi_000922_dp2": {
-      "added": 0,
+      "added": 2,
       "quarantined": 0,
-      "latest_date": "2026-12-01",
-      "state": "stale_or_quarantined"
+      "latest_date": "2026-12-03",
+      "state": "current"
     },
     "csi_000015_dp2": {
-      "added": 0,
+      "added": 2,
       "quarantined": 0,
-      "latest_date": "2026-12-01",
-      "state": "stale_or_quarantined"
+      "latest_date": "2026-12-03",
+      "state": "current"
     },
     "csi_000300_dp2": {
-      "added": 0,
+      "added": 2,
       "quarantined": 0,
-      "latest_date": "2026-12-01",
-      "state": "stale_or_quarantined"
+      "latest_date": "2026-12-03",
+      "state": "current"
     },
     "csi_000905_dp2": {
-      "added": 0,
+      "added": 2,
       "quarantined": 0,
-      "latest_date": "2026-12-01",
-      "state": "stale_or_quarantined"
+      "latest_date": "2026-12-03",
+      "state": "current"
     },
     "chinabond_cgb_10y": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-02",
+      "latest_date": "2026-12-03",
       "state": "current"
     }
   },
   "errors": [],
   "calendar_refresh": {
-    "checked_on": "2026-12-02",
+    "checked_on": "2026-12-03",
     "source": "https://www.sse.com.cn/disclosure/dealinstruc/closed/",
     "state": "unchanged",
     "page_year": "2026",
     "payload_sha256": "b460a3a60297ad412235c775213c5443c9626e67981f389ce36eda7c550e729c",
-    "finished_at": "2026-12-02T08:35:51+00:00"
+    "finished_at": "2026-12-03T13:11:55+00:00"
   }
 }
