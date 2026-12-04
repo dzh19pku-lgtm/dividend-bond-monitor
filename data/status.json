@@ -1,47 +1,16 @@
 {
-  "started_at": "2026-12-03T15:50:53.288712+00:00",
-  "finished_at": "2026-12-03T15:51:01+00:00",
-  "expected_date": "2026-12-03",
-  "state": "current",
-  "sources": {
-    "csi_000922_dp2": {
-      "added": 0,
-      "quarantined": 0,
-      "latest_date": "2026-12-03",
-      "state": "current"
-    },
-    "csi_000015_dp2": {
-      "added": 0,
-      "quarantined": 0,
-      "latest_date": "2026-12-03",
-      "state": "current"
-    },
-    "csi_000300_dp2": {
-      "added": 0,
-      "quarantined": 0,
-      "latest_date": "2026-12-03",
-      "state": "current"
-    },
-    "csi_000905_dp2": {
-      "added": 0,
-      "quarantined": 0,
-      "latest_date": "2026-12-03",
-      "state": "current"
-    },
-    "chinabond_cgb_10y": {
-      "added": 0,
-      "quarantined": 0,
-      "latest_date": "2026-12-03",
-      "state": "current"
-    }
-  },
+  "started_at": "2026-12-04T19:39:23.766420+00:00",
+  "finished_at": "2026-12-04T19:39:25+00:00",
+  "expected_date": "2026-12-04",
+  "state": "skipped_non_session_or_before_close",
+  "sources": {},
   "errors": [],
   "calendar_refresh": {
-    "checked_on": "2026-12-03",
+    "checked_on": "2026-12-05",
     "source": "https://www.sse.com.cn/disclosure/dealinstruc/closed/",
     "state": "unchanged",
     "page_year": "2026",
     "payload_sha256": "b460a3a60297ad412235c775213c5443c9626e67981f389ce36eda7c550e729c",
-    "finished_at": "2026-12-03T13:11:55+00:00"
+    "finished_at": "2026-12-04T19:39:25+00:00"
   }
 }
