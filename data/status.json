@@ -1,16 +1,16 @@
 {
-  "started_at": "2026-12-08T02:56:36.238854+00:00",
-  "finished_at": "2026-12-08T02:56:36+00:00",
-  "expected_date": "2026-12-07",
+  "started_at": "2026-12-08T22:16:31.950750+00:00",
+  "finished_at": "2026-12-08T22:16:33+00:00",
+  "expected_date": "2026-12-08",
   "state": "skipped_non_session_or_before_close",
   "sources": {},
   "errors": [],
   "calendar_refresh": {
-    "checked_on": "2026-12-08",
+    "checked_on": "2026-12-09",
     "source": "https://www.sse.com.cn/disclosure/dealinstruc/closed/",
     "state": "unchanged",
     "page_year": "2026",
     "payload_sha256": "b460a3a60297ad412235c775213c5443c9626e67981f389ce36eda7c550e729c",
-    "finished_at": "2026-12-08T00:23:39+00:00"
+    "finished_at": "2026-12-08T22:16:33+00:00"
   }
 }
