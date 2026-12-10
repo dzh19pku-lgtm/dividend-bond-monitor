@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-12-10T01:22:35.195328+00:00",
-  "finished_at": "2026-12-10T01:22:37+00:00",
+  "started_at": "2026-12-10T02:56:09.117904+00:00",
+  "finished_at": "2026-12-10T02:56:09+00:00",
   "expected_date": "2026-12-09",
   "state": "skipped_non_session_or_before_close",
   "sources": {},
