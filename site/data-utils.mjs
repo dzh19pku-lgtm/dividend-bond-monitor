@@ -55,15 +55,10 @@ export function compareETF(rows) {
     }
     const sx = points.every(p=>p[0]===points[0][0]) ? 0 : Math.sqrt(xx/(n-1));
     const sy = points.every(p=>p[1]===points[0][1]) ? 0 : Math.sqrt(yy/(n-1));
-    return {r:sx && sy ? Math.max(-1,Math.min(1,xy/Math.sqrt(xx*yy))) : null, n, mx, my, sx, sy};
+    return {r:sx && sy ? Math.max(-1,Math.min(1,xy/Math.sqrt(xx*yy))) : null, n};
   }
   const levels = stats(pairs.map(r=>[r.spread_pp,r.etf_close]));
-  const values = rows.map(r=>{
-    const matched = Number.isFinite(r.spread_pp) && Number.isFinite(r.etf_close) && r.etf_close > 0;
-    return {...r, spread_z:matched && levels.sx ? (r.spread_pp-levels.mx)/levels.sx : null,
-      etf_z:matched && levels.sy ? (r.etf_close-levels.my)/levels.sy : null};
-  });
-  return {values, levels, changes:stats(changes)};
+  return {levels, changes:stats(changes)};
 }
 export function decisionText(latest, expected, now=new Date()){
   if(!expected) return '交易日历待核验';

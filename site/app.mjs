@@ -42,21 +42,53 @@ const NS='http://www.w3.org/2000/svg';
 function svgNode(name,attrs={},text){const el=document.createElementNS(NS,name);for(const [key,val] of Object.entries(attrs))el.setAttribute(key,val);if(text!==undefined)el.textContent=text;return el;}
 function chart(id, data, series, height){
   const svg=$(id);svg.replaceChildren();const tooltip=svg.parentElement.querySelector('.tooltip');tooltip.hidden=true;
-  const width=1000,left=48,right=20,top=24,bottom=30, plotH=height-top-bottom;
-  const values=data.flatMap(r=>series.map(s=>r[s.key])).filter(v=>v!==null&&v!==undefined);
-  if(!values.length){svg.append(svgNode('text',{x:500,y:height/2,'text-anchor':'middle'},'暂无可展示数据 · 缺失不会填充'));return;}
-  let lo=Math.min(...values),hi=Math.max(...values);if(id==='spread-chart'){lo=Math.min(0,lo);hi=Math.max(0,hi);}
-  const padding=Math.max((hi-lo)*.18,.10);lo-=padding;hi+=padding;
+  const dual=series.some(s=>s.axis==='right');
+  const width=1000,left=dual?66:48,right=dual?66:20,top=24,bottom=30,plotH=height-top-bottom;
+  const scales={};
+  for(const side of (dual?['left','right']:['left'])){
+    const group=series.filter(s=>(s.axis??'left')===side);
+    const values=data.flatMap(row=>group.map(s=>row[s.key])).filter(Number.isFinite);
+    if(!values.length)continue;
+    let lo=Math.min(...values),hi=Math.max(...values);
+    if(id==='spread-chart'){lo=Math.min(0,lo);hi=Math.max(0,hi);}
+    const digits=dual?group[0].digits:2;
+    const padding=Math.max((hi-lo)*.18,dual?2*10**(-digits):.10);
+    lo-=padding;hi+=padding;
+    scales[side]={lo,hi,digits,color:group[0].color,y:v=>top+(hi-v)/(hi-lo)*plotH};
+  }
+  if(!Object.keys(scales).length){svg.append(svgNode('text',{x:500,y:height/2,'text-anchor':'middle'},'暂无可展示数据 · 缺失不会填充'));return;}
   const dates=data.map(r=>Date.parse(r.trade_date+'T00:00:00Z'));const start=dates[0],stop=dates.at(-1);
-  const x=i=>left+(dates[i]-start)/Math.max(stop-start,86400000)*(width-left-right),y=v=>top+(hi-v)/(hi-lo)*plotH;
-  for(let t=0;t<=4;t++){const val=lo+(hi-lo)*t/4,yy=y(val);svg.append(svgNode('line',{x1:left,x2:width-right,y1:yy,y2:yy,class:'grid-line'}),svgNode('text',{x:left-10,y:yy+3,'text-anchor':'end'},val.toFixed(2)));}
-  if(lo<0&&hi>0)svg.append(svgNode('line',{x1:left,x2:width-right,y1:y(0),y2:y(0),class:'zero-line'}));
+  const x=i=>left+(dates[i]-start)/Math.max(stop-start,86400000)*(width-left-right);
+  for(let t=0;t<=4;t++){
+    const yy=top+plotH*(1-t/4);
+    svg.append(svgNode('line',{x1:left,x2:width-right,y1:yy,y2:yy,class:'grid-line'}));
+    for(const [side,scale] of Object.entries(scales)){
+      const val=scale.lo+(scale.hi-scale.lo)*t/4;
+      const tick=svgNode('text',{x:side==='left'?left-10:width-right+10,y:yy+3,'text-anchor':side==='left'?'end':'start'},val.toFixed(scale.digits));
+      if(dual)tick.style.fill=scale.color;
+      svg.append(tick);
+    }
+  }
+  const primary=scales.left;
+  if(!dual && primary.lo<0 && primary.hi>0)svg.append(svgNode('line',{x1:left,x2:width-right,y1:primary.y(0),y2:primary.y(0),class:'zero-line'}));
   const indexes=[...new Set([0,Math.floor(data.length/4),Math.floor(data.length/2),Math.floor(data.length*3/4),data.length-1])];
   for(const i of indexes)svg.append(svgNode('text',{x:x(i),y:height-8,'text-anchor':i===0?'start':i===data.length-1?'end':'middle'},data[i].trade_date));
-  for(const s of series){let path='',connected=false;data.forEach((r,i)=>{const value=r[s.key];if(value==null){connected=false;return;}path+=`${connected?'L':'M'}${x(i).toFixed(2)},${y(value).toFixed(2)} `;connected=true;});svg.append(svgNode('path',{d:path,class:'series-line',stroke:s.color}));if(data.length===1&&data[0][s.key]!=null)svg.append(svgNode('circle',{cx:x(0),cy:y(data[0][s.key]),r:3,fill:s.color}));}
+  for(const s of series){
+    const scale=scales[s.axis??'left'];
+    if(!scale)continue;
+    let path='',connected=false;
+    data.forEach((r,i)=>{
+      const value=r[s.key];
+      if(!Number.isFinite(value)){connected=false;return;}
+      path+=`${connected?'L':'M'}${x(i).toFixed(2)},${scale.y(value).toFixed(2)} `;
+      if(!connected && !Number.isFinite(data[i+1]?.[s.key]))svg.append(svgNode('circle',{cx:x(i),cy:scale.y(value),r:3,fill:s.color}));
+      connected=true;
+    });
+    svg.append(svgNode('path',{d:path,class:'series-line',stroke:s.color}));
+  }
   const cross=svgNode('line',{x1:left,x2:left,y1:top,y2:height-bottom,stroke:'#718499','stroke-dasharray':'3 4',visibility:'hidden'});svg.append(cross);
   let active=0;
-  function show(i){active=i;cross.setAttribute('x1',x(i));cross.setAttribute('x2',x(i));cross.setAttribute('visibility','visible');tooltip.textContent=data[i].trade_date+'\n'+series.map(s=>`${s.label}  ${fmt(data[i][s.rawKey??s.key],s.digits??2)} ${s.unit??(id==='spread-chart'?'百分点':'%')}`).join('\n');tooltip.hidden=false;tooltip.style.left=`${Math.min(70,Math.max(3,x(i)/width*100-8))}%`;}
+  function show(i){active=i;cross.setAttribute('x1',x(i));cross.setAttribute('x2',x(i));cross.setAttribute('visibility','visible');tooltip.textContent=data[i].trade_date+'\n'+series.map(s=>`${s.label}  ${fmt(data[i][s.key],s.digits??2)} ${s.unit??(id==='spread-chart'?'百分点':'%')}`).join('\n');tooltip.hidden=false;tooltip.style.left=`${Math.min(70,Math.max(3,x(i)/width*100-8))}%`;}
   svg.onpointermove=event=>{const box=svg.getBoundingClientRect(),point=(event.clientX-box.left)/box.width*width;let nearest=0;for(let i=1;i<data.length;i++)if(Math.abs(x(i)-point)<Math.abs(x(nearest)-point))nearest=i;show(nearest);};
   svg.onpointerleave=()=>{tooltip.hidden=true;cross.setAttribute('visibility','hidden');};
   svg.onkeydown=event=>{if(['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();show(Math.max(0,Math.min(data.length-1,active+(event.key==='ArrowRight'?1:-1))));}};
@@ -68,9 +100,9 @@ function renderCharts(){const data=selectRange(rows,range);$('coverage').textCon
   $('etf-coverage').textContent=`ETF 行情截至 ${latest??'NA'}${expected && latest!==expected?'（待补至 '+expected+'）':''} · ${comparison.levels.n} 个共同交易日 · ${comparison.changes.n} 对相邻日变化`;
   $('etf-level').textContent=fmt(comparison.levels.r,3);
   $('etf-change').textContent=fmt(comparison.changes.r,3);
-  chart('etf-chart',comparison.values,[
-    {key:'spread_z',rawKey:'spread_pp',label:'息差',unit:'百分点',digits:4,color:'#62d6c3'},
-    {key:'etf_z',rawKey:'etf_close',label:'159307 收盘',unit:'元',digits:3,color:'#d7b47b'}
+  chart('etf-chart',data,[
+    {key:'spread_pp',axis:'left',label:'息差',unit:'百分点',digits:4,color:'#62d6c3'},
+    {key:'etf_close',axis:'right',label:'159307 收盘',unit:'元/份',digits:3,color:'#d7b47b'}
   ],285);
 }
 async function load(){try{manifest=validateManifest(await readJSON('data/manifest.json'));$('index-nav').replaceChildren();for(const item of manifest.indexes){const button=document.createElement('button');button.dataset.code=item.code;button.append(document.createTextNode(item.name));const code=document.createElement('span');code.textContent=item.code;button.append(code);button.onclick=()=>selectIndex(item.code);$('index-nav').append(button);}await selectIndex(selected);}catch(error){showError(error);}}

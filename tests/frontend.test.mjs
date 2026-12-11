@@ -43,6 +43,5 @@ test('ETF相关性仅使用同日，缺口两侧不计算日变动',()=>{
   const result=compareETF(rows);
   assert.equal(result.levels.n,4);assert.ok(result.levels.r < -0.95);
   assert.equal(result.changes.n,2);assert.equal(result.changes.r,null);
-  assert.equal(result.values[2].spread_z,null);
   assert.equal(compareETF([]).levels.r,null);
 });

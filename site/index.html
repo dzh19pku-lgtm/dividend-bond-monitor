@@ -36,10 +36,10 @@
     </section>
     <section class="panel">
       <div class="panel-head"><div><h2>指数息差与博时红利低波100 ETF</h2><p id="etf-coverage"></p></div><a href="data/159307.csv" download class="button">↓ 159307 日行情</a></div>
-      <div class="chart-legend"><span><i class="legend-dot teal"></i> 所选指数息差</span><span><i class="legend-dot gold"></i> 159307 未复权收盘价</span><span class="unit">共同日期标准化 · 单位为标准差</span></div>
-      <div class="chart-wrap"><svg id="etf-chart" viewBox="0 0 1000 285" role="img" aria-label="息差与ETF收盘价在所选区间的标准化走势" tabindex="0"></svg><div class="tooltip" hidden></div></div>
+      <div class="chart-legend"><span><i class="legend-dot teal"></i> 左轴 · 股债息差（百分点）</span><span><i class="legend-dot gold"></i> 右轴 · 159307 未复权收盘价（元/份）</span></div>
+      <div class="chart-wrap"><svg id="etf-chart" viewBox="0 0 1000 285" role="img" aria-label="双纵轴时间序列：左轴股债息差（百分点），右轴ETF收盘价（元/份）" tabindex="0"></svg><div class="tooltip" hidden></div></div>
       <div class="stat-pair"><div><span>息差与收盘价 · Pearson r</span><strong id="etf-level">NA</strong></div><div><span>息差日变动与ETF当日涨跌幅 · Pearson r</span><strong id="etf-change">NA</strong></div></div>
-      <p class="small-note">日涨跌幅按相邻交易日收盘价计算，除息会影响结果。相关系数描述同日关系。图中标准化仅用于比较走势。</p>
+      <p class="small-note">日涨跌幅按相邻交易日收盘价计算，除息会影响结果。相关系数描述同日关系。</p>
     </section>
     <section class="lower-grid">
       <article class="panel stats-panel"><div class="panel-head"><div><h2>历史坐标</h2><p>滚动窗口含当前日 · 样本标准差</p></div><span class="subtle">252 / 756 交易日</span></div>
