@@ -34,7 +34,7 @@ def main():
     if args.command == "update":
         result = update(args.data_dir, bootstrap=args.bootstrap)
         print(json.dumps(result, ensure_ascii=True))
-        return 0 if result["state"] in ("current", "skipped_non_session_or_before_close") else 2
+        return 0 if result["state"] == "current" else 2
     if args.command == "build":
         result = build(args.data_dir, args.output, as_of=args.as_of)
         print(json.dumps({"indexes": [{k: v for k, v in x.items() if k != "latest"} for x in result["indexes"]], "warnings": result["warnings"]}, ensure_ascii=True))

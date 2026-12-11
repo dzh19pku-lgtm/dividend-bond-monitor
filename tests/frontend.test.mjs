@@ -37,3 +37,12 @@ test('实际生成文件可被前端读取，CSV 与 JSON 同日同数',()=>{
     assert.equal(data.rows.length,item.rows);
   }
 });
+import {compareETF} from '../site/data-utils.mjs';
+test('ETF相关性仅使用同日，缺口两侧不计算日变动',()=>{
+  const rows=[[1,3],[2,2],[null,9],[4,1],[5,0.5]].map(([spread_pp,etf_close])=>({spread_pp,etf_close}));
+  const result=compareETF(rows);
+  assert.equal(result.levels.n,4);assert.ok(result.levels.r < -0.95);
+  assert.equal(result.changes.n,2);assert.equal(result.changes.r,null);
+  assert.equal(result.values[2].spread_z,null);
+  assert.equal(compareETF([]).levels.r,null);
+});

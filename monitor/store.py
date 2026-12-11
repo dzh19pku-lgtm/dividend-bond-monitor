@@ -5,7 +5,8 @@ from pathlib import Path
 import json
 import os
 import re
-from .sources import SourceError, percent
+from .config import ETF_SERIES, ETF_DEFINITION
+from .sources import SourceError, percent, validate_ohlc
 
 def atomic_text(path, text):
     path = Path(path)
@@ -55,10 +56,16 @@ class Store:
         from .config import BOND_SERIES, BOND_DEFINITION, DEFINITION, INDEXES, index_series
         definitions = {index_series(c): ("csindex_official", DEFINITION) for c in INDEXES}
         definitions[BOND_SERIES] = ("chinabond_official", BOND_DEFINITION)
+        definitions[ETF_SERIES] = ("tencent_quotes", ETF_DEFINITION)
         expected = definitions.get(row.get("series_id"))
         if not expected or expected != (row.get("source_id"), row.get("definition_id")):
             raise SourceError("来源/定义与序列不一致")
-        percent(row["value"], 15 if row["series_id"] == BOND_SERIES else 20, row["unit"])
+        if row["series_id"] == ETF_SERIES:
+            if row["unit"] != "CNY/share":
+                raise SourceError("ETF 价格单位不符")
+            validate_ohlc(row["open"], row["high"], row["low"], row["value"])
+        else:
+            percent(row["value"], 15 if row["series_id"] == BOND_SERIES else 20, row["unit"])
         observed = datetime.fromisoformat(row["observed_at"])
         available = datetime.fromisoformat(row["available_at"])
         trade = datetime.strptime(row["trade_date"], "%Y-%m-%d").date()
@@ -86,13 +93,13 @@ class Store:
         for row in sorted(incoming, key=lambda r: (r["trade_date"], r["series_id"])):
             key = (row["series_id"], row["trade_date"])
             old = existing.get(key)
-            if old and old["value"] == row["value"] and old.get("dp1_percent") == row.get("dp1_percent"):
+            if old and all(old.get(k) == row.get(k) for k in ("value", "dp1_percent", "open", "high", "low")):
                 continue
             if old and datetime.fromisoformat(row["observed_at"]) < datetime.fromisoformat(old["observed_at"]):
                 raise SourceError("旧采集记录不能覆盖较新版本")
             prior = [r for (s, d), r in existing.items() if s == row["series_id"] and d < row["trade_date"]]
             reference = old or (max(prior, key=lambda r: r["trade_date"]) if prior else None)
-            if reference:
+            if reference and row["series_id"] != ETF_SERIES:
                 jump = abs(row["value"] - reference["value"])
                 ratio = (row["value"] / reference["value"]) if reference["value"] else 1
                 if not reviewed_jump and (jump > 1.0 or (jump > 0.5 and (ratio < 0.5 or ratio > 2))):

@@ -34,6 +34,13 @@
       <div class="chart-wrap"><svg id="spread-chart" viewBox="0 0 1000 190" role="img" aria-label="股债收益差历史走势" tabindex="0"></svg><div class="tooltip" hidden></div></div>
       <div class="chart-foot"><span>移动鼠标或使用方向键查看日值</span><span>缺失值保留断点，不进行填充</span></div>
     </section>
+    <section class="panel">
+      <div class="panel-head"><div><h2>指数息差与博时红利低波100 ETF</h2><p id="etf-coverage"></p></div><a href="data/159307.csv" download class="button">↓ 159307 日行情</a></div>
+      <div class="chart-legend"><span><i class="legend-dot teal"></i> 所选指数息差</span><span><i class="legend-dot gold"></i> 159307 未复权收盘价</span><span class="unit">共同日期标准化 · 单位为标准差</span></div>
+      <div class="chart-wrap"><svg id="etf-chart" viewBox="0 0 1000 285" role="img" aria-label="息差与ETF收盘价在所选区间的标准化走势" tabindex="0"></svg><div class="tooltip" hidden></div></div>
+      <div class="stat-pair"><div><span>息差与收盘价 · Pearson r</span><strong id="etf-level">NA</strong></div><div><span>息差日变动与ETF当日涨跌幅 · Pearson r</span><strong id="etf-change">NA</strong></div></div>
+      <p class="small-note">日涨跌幅按相邻交易日收盘价计算，除息会影响结果。相关系数描述同日关系。图中标准化仅用于比较走势。</p>
+    </section>
     <section class="lower-grid">
       <article class="panel stats-panel"><div class="panel-head"><div><h2>历史坐标</h2><p>滚动窗口含当前日 · 样本标准差</p></div><span class="subtle">252 / 756 交易日</span></div>
         <table class="stats"><thead><tr><th>观察指标</th><th>过去1年</th><th>过去3年</th></tr></thead><tbody><tr><td>利差均值 <small>百分点</small></td><td id="mean-252">NA</td><td id="mean-756">NA</td></tr><tr><td>标准差 <small>百分点</small></td><td id="std-252">NA</td><td id="std-756">NA</td></tr></tbody></table>

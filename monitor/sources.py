@@ -2,11 +2,12 @@
 from datetime import datetime, timezone, date, timedelta
 from io import BytesIO, StringIO
 import hashlib
+import json
 import math
 import time
 import requests
 import pandas as pd
-from .config import CSI_URL, BOND_URL, BOND_SERIES, DEFINITION, BOND_DEFINITION, index_series
+from .config import CSI_URL, BOND_URL, BOND_SERIES, DEFINITION, BOND_DEFINITION, index_series, ETF_SERIES, ETF_DEFINITION, ETF_URL
 
 class SourceError(ValueError):
     pass
@@ -46,13 +47,13 @@ def percent(value, maximum, unit="percent"):
         raise SourceError(f"百分数越界: {value!r}")
     return number
 
-def observation(series, source, definition, day, value, timestamp, url, digest, **extra):
+def observation(series, source, definition, day, value, timestamp, url, digest, unit="percent", **extra):
     day = date.fromisoformat(str(day))
     ts = datetime.fromisoformat(timestamp)
     if ts.tzinfo is None or day > ts.astimezone(timezone(timedelta(hours=8))).date():
         raise SourceError("无时区采集时间或未来归属日期")
     return dict(schema_version=1, series_id=series, source_id=source, definition_id=definition,
-                trade_date=day.isoformat(), value=value, unit="percent", source_published_at=None,
+                trade_date=day.isoformat(), value=value, unit=unit, source_published_at=None,
                 observed_at=timestamp, available_at=timestamp, source_url=url, payload_sha256=digest,
                 publication_time_status="unknown", **extra)
 
@@ -85,6 +86,39 @@ def fetch_csi(code):
     response = get(url)
     # 成功收完响应后打时间戳，不能把请求开始时间当作已获得数据时间。
     return parse_csi(response.content, code, utc_now(), url)
+
+def validate_ohlc(opening, high, low, close):
+    prices = (opening, high, low, close)
+    if not all(type(p) in (float, int) and math.isfinite(p) and p > 0 for p in prices):
+        raise SourceError("ETF 价格必须为正有限数")
+    if not low <= min(opening, close) <= max(opening, close) <= high:
+        raise SourceError("ETF 开收盘超出日内高低区间")
+
+def parse_etf(payload, start, end, timestamp, url):
+    doc = json.loads(payload)
+    bars = doc.get("data", {}).get("sz159307", {}).get("day") if isinstance(doc.get("data"), dict) else None
+    if doc.get("code") != 0 or not isinstance(bars, list) or not bars:
+        raise SourceError("缺少 sz159307 未复权 day 行情")
+    digest = hashlib.sha256(payload).hexdigest()
+    result, seen = [], set()
+    for bar in bars:
+        if not isinstance(bar, list) or len(bar) < 6:
+            raise SourceError("ETF 日线字段缺失")
+        day = bar[0]
+        if not start <= day <= end or day in seen or date.fromisoformat(day).weekday() >= 5:
+            raise SourceError("ETF 日期重复、越界或为周末")
+        seen.add(day)
+        opening, close, high, low = map(float, bar[1:5])
+        validate_ohlc(opening, high, low, close)
+        result.append(observation(ETF_SERIES, "tencent_quotes", ETF_DEFINITION, day, close,
+            timestamp, url, digest, unit="CNY/share", open=opening, high=high, low=low))
+    return result
+
+def fetch_etf(start, end):
+    if not 0 <= (date.fromisoformat(end) - date.fromisoformat(start)).days <= 365:
+        raise SourceError("ETF 单次查询最多一年")
+    response = get(ETF_URL, params={"param": f"sz159307,day,{start},{end},640,"})
+    return parse_etf(response.content, start, end, utc_now(), response.url)
 
 def parse_bond(payload, start, end, observed_at, url=BOND_URL):
     try:

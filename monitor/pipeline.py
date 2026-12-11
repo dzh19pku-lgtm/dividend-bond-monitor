@@ -5,15 +5,15 @@ import json
 import logging
 from pathlib import Path
 from .calendar import TradingCalendar, CalendarUnknown, SH
-from .config import ROOT, INDEXES, BOND_SERIES, DEFINITION, index_series
-from .sources import fetch_csi, fetch_bond, SourceError, utc_now
+from .config import ROOT, INDEXES, BOND_SERIES, DEFINITION, ETF_SERIES, index_series
+from .sources import fetch_csi, fetch_bond, fetch_etf, SourceError, utc_now
 from .store import Store, write_json, atomic_text
 from .analytics import aligned_rows
 from .calendar_refresh import refresh_calendar
 
 LOG = logging.getLogger(__name__)
 
-def update(data_root=ROOT / "data", now=None, bootstrap=False, equity_fetch=fetch_csi, bond_fetch=fetch_bond):
+def update(data_root=ROOT / "data", now=None, bootstrap=False, equity_fetch=fetch_csi, bond_fetch=fetch_bond, etf_fetch=fetch_etf):
     now = now or datetime.now(timezone.utc)
     calendar = TradingCalendar(Path(data_root) / "calendar.json")
     store = Store(data_root)
@@ -29,30 +29,33 @@ def update(data_root=ROOT / "data", now=None, bootstrap=False, equity_fetch=fetc
                 calendar = TradingCalendar(Path(data_root) / "calendar.json")
             expected = calendar.expected_date(now)
             status["expected_date"] = expected
-            if not bootstrap and (not calendar.is_session(now.astimezone(SH).date()) or now.astimezone(SH).hour < 15):
-                status["state"] = "skipped_non_session_or_before_close"
-            else:
-                start = (date.fromisoformat(expected) - timedelta(days=40)).isoformat()
-                jobs = [(index_series(code), lambda c=code: equity_fetch(c)) for code in INDEXES]
-                jobs.append((BOND_SERIES, lambda: bond_fetch(start, expected)))
-                for series, fetcher in jobs:
-                    try:
-                        observations = fetcher()
-                        if not observations:
-                            raise SourceError("空响应")
-                        if any(r["trade_date"] > expected for r in observations):
-                            raise SourceError("源返回尚未收盘或未来日期")
-                        if series != BOND_SERIES and any(not calendar.is_session(r["trade_date"]) for r in observations):
-                            raise SourceError("指数响应包含非 A 股交易日")
-                        outcome = store.merge(observations)
-                        latest = max(r["trade_date"] for (s, _), r in store.latest(series).items()) if store.latest(series) else None
-                        status["sources"][series] = {**outcome, "latest_date": latest, "state": "current" if latest == expected and not outcome["quarantined"] else "stale_or_quarantined"}
-                        LOG.info("%s %s", series, status["sources"][series])
-                    except Exception as exc:
-                        # 每个源独立失败；不以空文件覆盖已成功的历史。
-                        LOG.exception("源更新失败 %s", series)
-                        status["sources"][series] = {"state": "error", "error": f"{type(exc).__name__}: {exc}"}
-                status["state"] = "current" if all(s["state"] == "current" for s in status["sources"].values()) else "degraded"
+            # 即使任务延迟到次日盘中，也核对并补采最近已收盘交易日。
+            start = (date.fromisoformat(expected) - timedelta(days=40)).isoformat()
+            jobs = [(index_series(code), lambda c=code: equity_fetch(c)) for code in INDEXES]
+            jobs.extend([(BOND_SERIES, lambda: bond_fetch(start, expected)),
+                         (ETF_SERIES, lambda: etf_fetch(start, expected))])
+            for series, fetcher in jobs:
+                try:
+                    observations = fetcher()
+                    if not observations or any(r["series_id"] != series for r in observations):
+                        raise SourceError("响应为空或序列代码不匹配")
+                    if any(r["trade_date"] > expected for r in observations):
+                        raise SourceError("源返回尚未收盘或未来日期")
+                    if series != BOND_SERIES and any(not calendar.is_session(r["trade_date"]) for r in observations):
+                        raise SourceError("响应包含非 A 股交易日")
+                    outcome = store.merge(observations)
+                    dates = {d for _, d in store.latest(series)}
+                    latest = max(dates, default=None)
+                    first = max(min(dates, default=expected), start, min(calendar.years) + "-01-01")
+                    missing = sorted(set(calendar.sessions(first, expected)) - dates)
+                    current = latest == expected and not missing and not outcome["quarantined"]
+                    status["sources"][series] = {**outcome, "latest_date": latest, "missing_dates": missing,
+                        "state": "current" if current else "stale_or_quarantined"}
+                    LOG.info("%s %s", series, status["sources"][series])
+                except Exception as exc:
+                    LOG.exception("源更新失败 %s", series)
+                    status["sources"][series] = {"state": "error", "error": f"{type(exc).__name__}: {exc}"}
+            status["state"] = "current" if all(s["state"] == "current" for s in status["sources"].values()) else "degraded"
         except Exception as exc:
             status["errors"].append(f"{type(exc).__name__}: {exc}")
             LOG.exception("更新失败")
@@ -63,7 +66,8 @@ def update(data_root=ROOT / "data", now=None, bootstrap=False, equity_fetch=fetc
 CSV_FIELDS = ["trade_date", "index_code", "dividend_percent", "bond_percent", "spread_pp", "dp1_percent", "status",
               "dividend_source", "bond_source", "dividend_definition", "bond_definition", "source_published_at",
               "dividend_observed_at", "bond_observed_at", "available_at", "features_available_at", "earliest_trade_open", "tplus1_open", "tplus1_ready",
-              "dividend_revision", "bond_revision", "sample_count", "mean_252", "std_252", "mean_756", "std_756", "zscore_252", "percentile_expanding", "range_position"]
+              "dividend_revision", "bond_revision", "sample_count", "mean_252", "std_252", "mean_756", "std_756", "zscore_252", "percentile_expanding", "range_position",
+              "etf_close", "etf_available_at"]
 
 def csv_text(rows):
     stream = StringIO(newline="")
@@ -97,6 +101,17 @@ def build(data_root=ROOT / "data", site_root=ROOT / "site", now=None, as_of=None
                 "definition": DEFINITION, "dividend_label": "官方股息率 D/P2（非已验证 TTM）", "bond_label": "中债国债到期收益率曲线 · 10年",
                 "unit": "percent", "spread_unit": "percentage_point", "run": status, "warnings": warnings,
                 "calendar": calendar.payload, "indexes": []}
+    etf_rows = sorted((r for (s, d), r in latest.items() if s == ETF_SERIES and (not expected or d <= expected)),
+                      key=lambda r: r["trade_date"])
+    manifest["etf"] = {"code": "159307", "name": "博时中证红利低波动100ETF",
+                       "latest_date": etf_rows[-1]["trade_date"] if etf_rows else None, "rows": len(etf_rows)}
+    etf_fields = ["trade_date", "open", "high", "low", "close", "unit", "source_id", "definition_id",
+                  "observed_at", "available_at", "revision", "payload_sha256", "source_url"]
+    stream = StringIO(newline="")
+    writer = csv.DictWriter(stream, fieldnames=etf_fields, extrasaction="ignore", lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(dict(r, close=r["value"]) for r in etf_rows)
+    atomic_text(site_root / "data/159307.csv", "\ufeff" + stream.getvalue())
     for code, name in INDEXES.items():
         # 日历失效时仍展示历史，但不得声称已更新到最新交易日。
         known_dates = [d for (s, d) in latest if s == index_series(code) and str(date.fromisoformat(d).year) in calendar.years]
@@ -106,6 +121,10 @@ def build(data_root=ROOT / "data", site_root=ROOT / "site", now=None, as_of=None
         except CalendarUnknown as exc:
             rows = []
             warnings.append(str(exc))
+        for row in rows:
+            bar = latest.get((ETF_SERIES, row["trade_date"]))
+            row["etf_close"] = bar["value"] if bar else None
+            row["etf_available_at"] = bar["available_at"] if bar else None
         matched = [r for r in rows if r["spread_pp"] is not None]
         payload = {"schema_version": 1, "code": code, "name": name, "rows": rows}
         write_json(site_root / "data" / f"{code}.json", payload)

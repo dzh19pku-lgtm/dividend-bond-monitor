@@ -10,7 +10,7 @@ import unittest
 import requests
 import pandas as pd
 from monitor.calendar import TradingCalendar, CalendarUnknown, SH
-from monitor.sources import parse_csi, parse_bond, percent, get, SourceError, observation
+from monitor.sources import parse_csi, parse_bond, parse_etf, percent, get, SourceError, observation
 from monitor.config import ROOT, DEFINITION, BOND_DEFINITION, BOND_SERIES, INDEXES, index_series
 from monitor.store import Store, write_json
 from monitor.analytics import aligned_rows, features
@@ -23,10 +23,20 @@ def obs(code="000922", day="2026-11-16", value=4.0, ts=TS):
     return observation(BOND_SERIES if bond else index_series(code),"chinabond_official" if bond else "csindex_official",
                        BOND_DEFINITION if bond else DEFINITION,day,value,ts,"https://example.invalid/test","a"*64)
 
+def etf_bar(day="2026-11-16", high=1.05):
+    payload = {"code": 0, "data": {"sz159307": {"day": [[day, 1.01, 1.02, high, 1.0, 450]]}}}
+    return parse_etf(json.dumps(payload).encode(), day, day, TS, "https://example.invalid/test")
+
 def csi_frame():
     return pd.DataFrame({"日期Date":["20261116"],"指数代码Index Code":["000922"],"股息率1（总股本）D/P1":["4.49"],"股息率2（计算用股本）D/P2":["4.23"]})
 
 class SourceTests(TestCase):
+    def test_etf_raw_day_only_and_ohlc_bounds(self):
+        self.assertEqual(etf_bar()[0]["unit"], "CNY/share")
+        with self.assertRaises(SourceError):
+            etf_bar(high=1.001)
+        with self.assertRaises(SourceError):
+            parse_etf(b'{"code":0,"data":{"sz159307":{"qfqday":[[]]}}}', "2026-11-16", "2026-11-16", TS, "test")
     def test_csi_schema_and_value(self):
         with mock.patch("monitor.sources.pd.read_excel",return_value=csi_frame()):
             result=parse_csi(bytes.fromhex("D0CF11E0"),"000922",TS)
@@ -126,19 +136,31 @@ class PipelineTests(TestCase):
         (self.data/"calendar.json").write_text((ROOT/"data/calendar.json").read_text(encoding="utf-8"),encoding="utf-8")
     def tearDown(self):self.temp.cleanup()
     def test_success_and_repeat(self):
-        kwargs=dict(data_root=self.data,now=datetime(2026,11,16,20,tzinfo=SH),equity_fetch=lambda c:[obs(c)],bond_fetch=lambda a,b:[obs("bond",value=1.6)])
+        kwargs=dict(data_root=self.data,now=datetime(2026,11,17,12,tzinfo=SH),equity_fetch=lambda c:[obs(c)],bond_fetch=lambda a,b:[obs("bond",value=1.6)],etf_fetch=lambda a,b:etf_bar())
         self.assertEqual(update(**kwargs)["state"],"current")
         self.assertEqual(sum(s["added"] for s in update(**kwargs)["sources"].values()),0)
-        self.assertEqual(len(Store(self.data).events()),5)
+        self.assertEqual(len(Store(self.data).events()),6)
+        self.assertEqual(build(self.data,self.root/"site",now=kwargs["now"])["indexes"][0]["latest"]["etf_close"],1.02)
+        amended=etf_bar(high=1.06)[0]
+        self.assertEqual(Store(self.data).merge([amended])["added"],1)
     def test_failure_does_not_destroy_history(self):
         Store(self.data).merge([obs()]);broken=lambda *a:(_ for _ in ()).throw(SourceError("offline"))
         with self.assertLogs("monitor.pipeline", level="ERROR"):
-            result=update(self.data,now=datetime(2026,11,16,20,tzinfo=SH),equity_fetch=broken,bond_fetch=broken)
+            result=update(self.data,now=datetime(2026,11,16,20,tzinfo=SH),equity_fetch=broken,bond_fetch=broken,etf_fetch=broken)
         self.assertEqual(result["state"],"degraded");self.assertEqual(len(Store(self.data).events()),1)
-    def test_skips_holiday(self):
-        fetch=mock.Mock(side_effect=AssertionError("should not fetch"))
-        result=update(self.data,now=datetime(2026,10,1,20,tzinfo=SH),equity_fetch=fetch,bond_fetch=fetch)
-        self.assertEqual(result["state"],"skipped_non_session_or_before_close");fetch.assert_not_called()
+    def test_holiday_collects_previous_close_and_flags_stale_source(self):
+        result=update(self.data,now=datetime(2026,10,1,20,tzinfo=SH),
+            equity_fetch=lambda c:[obs(c,day="2026-09-30")],bond_fetch=lambda a,b:[obs("bond",day=b)],
+            etf_fetch=lambda a,b:etf_bar(day="2026-09-29"))
+        self.assertEqual(result["expected_date"],"2026-09-30")
+        self.assertEqual(result["state"],"degraded")
+
+    def test_missing_interior_session_fails_health(self):
+        result=update(self.data,now=datetime(2026,11,17,12,tzinfo=SH),
+            equity_fetch=lambda c:[obs(c,day="2026-11-12"),obs(c)],bond_fetch=lambda a,b:[obs("bond",day=b)],
+            etf_fetch=lambda a,b:etf_bar())
+        self.assertEqual(result["sources"][index_series("000922")]["missing_dates"],["2026-11-13"])
+        self.assertEqual(result["state"],"degraded")
     def test_date_mismatch_has_no_spread_or_forward_fill(self):
         Store(self.data).merge([obs(day="2026-11-13"),obs("bond",value=1.6)])
         manifest=build(self.data,self.root/"site",now=datetime(2026,11,16,20,tzinfo=SH))

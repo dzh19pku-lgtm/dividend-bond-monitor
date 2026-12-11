@@ -67,7 +67,7 @@ git push -u origin main
 
 仓库Actions→左侧**Daily data and Pages**→Run workflow，选择main，首次勾选bootstrap，然后Run workflow。
 
-首次push只测试和构建随包已有数据；这次手动运行才会实际请求数据源。bootstrap允许在盘中或休市时取最近已收盘日，不代表取未完成的当天数据。
+首次推送、手动和定时触发监控工作流均会采集数据。盘中或休市时目标为最近一个已收盘交易日；bootstrap 与普通更新使用相同的日期规则。
 
 成功应依次看到：
 

@@ -18,7 +18,7 @@ Python采集 + GitHub Actions定时更新 + GitHub Pages中文静态看板。本
 
 按[中文GitHub部署教程](docs/GITHUB_DEPLOYMENT.md)操作：上传到main → Pages来源选GitHub Actions → 设置仓库变量ENABLE_PAGES=true → 手动运行Daily data and Pages并勾选bootstrap。
 
-首次push只测试和构建已有数据；手动或定时运行才采集。尚未在目标GitHub仓库验证前，不应将本地通过测试称为已经上线。
+运行监控工作流时，推送、手动和定时触发都会核对最近一个已收盘交易日。任务延迟至次日上午或周末也可以补采。
 
 ## 每日更新
 
@@ -45,7 +45,9 @@ node --check site/app.mjs
 node --test tests/frontend.test.mjs
 ```
 
-`update`正常成功或非交易时段跳过返回0；过期、缺源、需要审核返回2。bootstrap只取最近已收盘日期，不会将昨日数值伪装成今日。
+`update` 数据齐备返回 0，最近窗口内缺日、源过期、失败或待审核时返回 2。`--bootstrap` 保留用于兼容旧命令。交易所日历决定目标日期。
+
+博时中证红利低波动100 ETF（159307）的开高低收采用腾讯行情 sz159307 未复权 day，单位为元/份。下载 `data/159307.csv` 可取得独立日线和采集时间。各指数 CSV 另附同日 ETF 收盘价。看板按所选区间的共同交易日标准化并画在同一张图上，展示水平 Pearson 相关系数，以及息差日差分与收盘价日涨跌幅的相关系数。后者只使用相邻且完整的交易日，价格回报含除息影响。
 
 ## 维护约定
 
