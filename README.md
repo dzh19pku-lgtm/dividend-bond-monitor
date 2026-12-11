@@ -51,6 +51,8 @@ node --test tests/frontend.test.mjs
 
 ## 维护约定
 
+中证红利对比图提供[上市以来的研究快照](https://dzh19pku-lgtm.github.io/dividend-bond-monitor/?view=listing#etf-comparison)入口（在网站中选择“上市以来”）。该图用韭圈儿 000922 股息率与中债 10 年期国债收益率计算息差，采用原回测的跳变日掩码。页面列出快照日期及两种相关系数的样本数，日频官方 D/P2 仍由原工作流维护。
+
 `data/observations/<series>/<year>.jsonl`是按年保存的正式版本；`site/data/`是构建产物，不重复提交。首次打包附带已有官方历史，部署不需要重新下载全部债券长历史。`RELEASE_MANIFEST.json`记录首次发布包文件清单，后续每日更新以Git提交为准。
 
 交易日历使用上交所年度休市表，11–12月自动尝试核验下一年；格式不匹配、未知年份、冲突均提示错误，不猜测节假日。可手动执行`python -m monitor refresh-calendar`。

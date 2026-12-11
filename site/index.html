@@ -34,8 +34,13 @@
       <div class="chart-wrap"><svg id="spread-chart" viewBox="0 0 1000 190" role="img" aria-label="股债收益差历史走势" tabindex="0"></svg><div class="tooltip" hidden></div></div>
       <div class="chart-foot"><span>移动鼠标或使用方向键查看日值</span><span>缺失值保留断点，不进行填充</span></div>
     </section>
-    <section class="panel">
+    <section class="panel" id="etf-comparison">
       <div class="panel-head"><div><h2>指数息差与博时红利低波100 ETF</h2><p id="etf-coverage"></p></div><a href="data/159307.csv" download class="button">↓ 159307 日行情</a></div>
+      <nav id="etf-basis" class="chart-legend" aria-label="息差数据口径" hidden>
+        <a class="button" href="?view=listing#etf-comparison">上市以来 · 中证红利回测口径</a>
+        <a class="button" href="?#etf-comparison">官方 D/P2 日频</a>
+      </nav>
+      <p id="etf-method" class="small-note"></p>
       <div class="chart-legend"><span><i class="legend-dot teal"></i> 左轴 · 股债息差（百分点）</span><span><i class="legend-dot gold"></i> 右轴 · 159307 未复权收盘价（元/份）</span></div>
       <div class="chart-wrap"><svg id="etf-chart" viewBox="0 0 1000 285" role="img" aria-label="双纵轴时间序列：左轴股债息差（百分点），右轴ETF收盘价（元/份）" tabindex="0"></svg><div class="tooltip" hidden></div></div>
       <div class="stat-pair"><div><span>息差与收盘价 · Pearson r</span><strong id="etf-level">NA</strong></div><div><span>息差日变动与ETF当日涨跌幅 · Pearson r</span><strong id="etf-change">NA</strong></div></div>
