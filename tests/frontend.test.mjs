@@ -46,8 +46,10 @@ test('ETF相关性仅使用同日，缺口两侧不计算日变动',()=>{
   assert.equal(compareETF([]).levels.r,null);
 });
 
-test('上市以来的研究快照日期唯一，息差缺失保留断点，样本数按相邻交易日计',()=>{
-  const {rows,start,end}=JSON.parse(readFileSync(new URL('../site/snapshots/listing-159307.json',import.meta.url),'utf8'));
+for (const [code,file] of [['000922','listing-159307.json'],['000300','listing-159307-hs300.json']]) {
+test(`${code} 上市以来的研究快照日期唯一，息差缺失保留断点，样本数按相邻交易日计`,()=>{
+  const {rows,start,end,index_code}=JSON.parse(readFileSync(new URL(`../site/snapshots/${file}`,import.meta.url),'utf8'));
+  assert.equal(index_code,code);
   assert.equal(start,'2024-04-25');assert.equal(rows[0].trade_date,start);assert.equal(rows.at(-1).trade_date,end);
   for(const [i,r] of rows.entries()){
     assert.ok(i===0 || rows[i-1].trade_date<r.trade_date);
@@ -58,3 +60,4 @@ test('上市以来的研究快照日期唯一，息差缺失保留断点，样�
   assert.equal(stats.levels.n,rows.filter(r=>r.spread_pp!==null).length);
   assert.equal(stats.changes.n,rows.filter((r,i)=>i>0 && r.spread_pp!==null && rows[i-1].spread_pp!==null).length);
 });
+}

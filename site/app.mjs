@@ -1,7 +1,9 @@
 import {formatNumber as fmt,validateManifest,validateSeries,expectedDate,selectRange,decisionText,compareETF} from './data-utils.mjs';
 const $=id=>document.getElementById(id);
-let manifest, selected='000922', range='all', rows=[], loadId=0;
-const listingRequested=new URLSearchParams(location.search).get('view')==='listing';
+const params=new URLSearchParams(location.search);
+let manifest, selected=params.get('index')==='000300'?'000300':'000922', range='all', rows=[], loadId=0;
+const listingRequested=params.get('view')==='listing';
+const listingFiles={'000922':'listing-159307.json','000300':'listing-159307-hs300.json'};
 let listingSnapshot,listingError;
 const numberIds={spread:'spread_pp',dividend:'dividend_percent',bond:'bond_percent',percentile:'percentile_expanding',zscore:'zscore_252',position:'range_position','mean-252':'mean_252','std-252':'std_252','mean-756':'mean_756','std-756':'std_756'};
 function timeText(value){return value?new Date(value).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}):'未知 / NA';}
@@ -23,7 +25,12 @@ async function selectIndex(code){
   const ticket=++loadId;selected=code;clearMetrics();$('error').hidden=true;
   for(const button of document.querySelectorAll('#index-nav button')){button.classList.toggle('active',button.dataset.code===code);button.setAttribute('aria-pressed',button.dataset.code===code);}
   try{
-    const data=validateSeries(await readJSON(`data/${code}.json`));if(ticket!==loadId)return;
+    const [data,historical]=await Promise.all([
+      readJSON(`data/${code}.json`).then(validateSeries),
+      listingRequested && listingFiles[code] ? loadListing(code) : null
+    ]);
+    if(ticket!==loadId)return;
+    listingSnapshot=historical?.snapshot;listingError=historical?.error;
     if(data.code!==code)throw new Error('指数代码与文件不一致');
     rows=data.rows;const item=manifest.indexes.find(i=>i.code===code),current=item.latest;
     $('selected-code').textContent=code;$('selected-name').textContent=item.name;
@@ -96,9 +103,11 @@ function chart(id, data, series, height){
   svg.onkeydown=event=>{if(['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();show(Math.max(0,Math.min(data.length-1,active+(event.key==='ArrowRight'?1:-1))));}};
 }
 function renderCharts(){const data=selectRange(rows,range);$('coverage').textContent=data.length?`${data[0].trade_date} — ${data.at(-1).trade_date} · ${data.filter(r=>r.spread_pp!==null).length} 个共同观测日（实际可用样本）`:'尚未积累历史';chart('yield-chart',data,[{key:'dividend_percent',label:'股息率 D/P2',color:'#62d6c3'},{key:'bond_percent',label:'10年国债',color:'#d7b47b'}],285);chart('spread-chart',data,[{key:'spread_pp',label:'股债收益差',color:'#86a9ed'}],190);
-  const listing=selected==='000922' && listingRequested;
-  $('etf-basis').hidden=selected!=='000922';
-  $('etf-method').textContent=listing?'上市以来 · 研究快照。息差为韭圈儿中证红利股息率减中债 10 年期国债收益率；股息率口径尚未验证为 TTM。单日股息率变动超过 0.5 个百分点时，该日息差留空。':'日频监控 · 所选指数官方 D/P2 减中债 10 年期国债收益率。';
+  const listing=listingRequested && Boolean(listingFiles[selected]);
+  $('etf-basis').hidden=!listingFiles[selected];
+  $('etf-official').href=`?index=${selected}#etf-comparison`;
+  const indexName=manifest?.indexes.find(i=>i.code===selected)?.name??selected;
+  $('etf-method').textContent=listing?`上市以来 · 研究快照。息差为韭圈儿${indexName}股息率减中债 10 年期国债收益率；股息率口径尚未验证为 TTM。单日股息率变动超过 0.5 个百分点时，该日息差留空。`:'日频监控 · 所选指数官方 D/P2 减中债 10 年期国债收益率。';
   const chartData=listing?selectRange(listingSnapshot?.rows??[],range):data;
   const comparison=compareETF(chartData);
   const latest=manifest?.etf?.latest_date;
@@ -113,18 +122,15 @@ function renderCharts(){const data=selectRange(rows,range);$('coverage').textCon
   ],285);
 }
 async function load(){try{manifest=validateManifest(await readJSON('data/manifest.json'));$('index-nav').replaceChildren();for(const item of manifest.indexes){const button=document.createElement('button');button.dataset.code=item.code;button.append(document.createTextNode(item.name));const code=document.createElement('span');code.textContent=item.code;button.append(code);button.onclick=()=>selectIndex(item.code);$('index-nav').append(button);}await selectIndex(selected);}catch(error){showError(error);}}
-$('refresh').onclick=start;
+$('refresh').onclick=load;
 for(const button of document.querySelectorAll('#range-buttons button'))button.onclick=()=>{range=button.dataset.years;for(const other of document.querySelectorAll('#range-buttons button'))other.classList.toggle('active',other===button);renderCharts();};
 setInterval(updateState,60000);
-async function start(){
-  if(listingRequested){
-    try{
-      listingError=null;
-      listingSnapshot=await readJSON('snapshots/listing-159307.json');
-      if(!Array.isArray(listingSnapshot?.rows) || listingSnapshot.rows[0]?.trade_date!=='2024-04-25' ||
-         listingSnapshot.end!==listingSnapshot.rows.at(-1)?.trade_date) throw new Error('历史区间校验失败');
-    }catch(error){listingSnapshot=null;listingError=error.message;}
-  }
-  await load();
+async function loadListing(code){
+  try{
+    const snapshot=await readJSON(`snapshots/${listingFiles[code]}`);
+    if(snapshot.index_code!==code || !Array.isArray(snapshot.rows) || snapshot.rows[0]?.trade_date!=='2024-04-25' ||
+       snapshot.end!==snapshot.rows.at(-1)?.trade_date) throw new Error('指数或历史区间校验失败');
+    return {snapshot};
+  }catch(error){return {error:error.message};}
 }
-start();
+load();
