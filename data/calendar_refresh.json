@@ -1,8 +1,8 @@
 {
-  "checked_on": "2026-12-12",
+  "checked_on": "2026-12-14",
   "source": "https://www.sse.com.cn/disclosure/dealinstruc/closed/",
   "state": "unchanged",
   "page_year": "2026",
-  "payload_sha256": "972ae918c5f65b98a698e71366f07ab7f296db5b3475e3a6878befe5b7e5d435",
-  "finished_at": "2026-12-12T04:00:21+00:00"
+  "payload_sha256": "4ff874e9b6cea5bed551ca7b02786ccb80f1ac130b1ec4c20db044fa4b5e5e0b",
+  "finished_at": "2026-12-14T09:48:13+00:00"
 }

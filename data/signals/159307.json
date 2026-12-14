@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "symbol": "159307",
+  "index": "000300.SH",
+  "dividend_source": "https://ai2.jiucaishuo.com/api/index-valuation/history?code=000300.SH&metric=xilv&years2=10",
+  "bond_series": "chinabond_cgb_10y",
+  "expected_date": "2026-12-14",
+  "state": "pending",
+  "record": null,
+  "last_record": {
+    "trade_date": "2026-12-11",
+    "computed_at": "2026-12-14T17:46:03+08:00",
+    "status": "backfill",
+    "dividend_percent": 3.252,
+    "previous_dividend_percent": 3.1246,
+    "bond_percent": 1.5173,
+    "spread_pp": 1.7347,
+    "before": 1,
+    "target": 1,
+    "action": null,
+    "next_trade_date": "2026-12-14",
+    "event_id": null,
+    "bond_observed_at": "2026-12-12T04:00:29+00:00",
+    "bond_revision": 1,
+    "dividend_observed_at": "2026-12-14T09:46:03+00:00",
+    "dividend_sha256": "8f119c0864c79297bdd4682a8fbb8b00a36754f32780e99731aff9cb901e628d"
+  },
+  "error": "SourceError: 缺少 2026-12-14 的沪深300股息率",
+  "checked_at": "2026-12-14T17:48:25+08:00"
+}
