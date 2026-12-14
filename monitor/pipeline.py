@@ -83,6 +83,12 @@ def build(data_root=ROOT / "data", site_root=ROOT / "site", now=None, as_of=None
         if now.tzinfo is None:
             raise SourceError("as-of 必须包含时区")
     data_root, site_root = Path(data_root), Path(site_root)
+    signal_file = data_root / "signals/159307.json"
+    signal_export = site_root / "data/159307-signal.json"
+    if not as_of and signal_file.exists():
+        atomic_text(signal_export, signal_file.read_text(encoding="utf-8"))
+    else:
+        signal_export.unlink(missing_ok=True)
     calendar = TradingCalendar(data_root / "calendar.json")
     warnings = []
     try:

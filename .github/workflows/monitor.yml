@@ -32,6 +32,7 @@ jobs:
       pages: read
     outputs:
       collection_outcome: ${{ steps.collect.outcome }}
+      signal_outcome: ${{ steps.signal.outcome }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -60,11 +61,16 @@ jobs:
           else
             python -m monitor update
           fi
+      - name: Calculate 159307 signal with same-day ChinaBond data
+        id: signal
+        continue-on-error: true
+        run: python -m monitor.signals
       - name: Commit validated observations and status
         if: always() && (steps.collect.outcome == 'success' || steps.collect.outcome == 'failure')
         shell: bash
         run: |
           if [ -d data/observations ]; then git add -- data/observations; fi
+          if [ -d data/signals ]; then git add -- data/signals; fi
           if [ -f data/status.json ]; then git add -- data/status.json; fi
           if [ -f data/quarantine.json ]; then git add -- data/quarantine.json; fi
           git add -- data/calendar.json
@@ -111,11 +117,11 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
   health:
-    if: always() && needs.build.outputs.collection_outcome == 'failure'
+    if: always() && (needs.build.outputs.collection_outcome == 'failure' || needs.build.outputs.signal_outcome == 'failure')
     needs: [build, deploy]
     runs-on: ubuntu-latest
     steps:
       - name: Report degraded collection after publishing status
         run: |
-          echo '::error::Collection failed, is stale, or requires review. Valid history is preserved. Inspect data/status.json.'
+          echo '::error::Check data/status.json and data/signals/159307.json for stale or unavailable inputs.'
           exit 1
