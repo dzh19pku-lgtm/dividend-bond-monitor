@@ -1,67 +1,69 @@
 {
-  "started_at": "2026-12-14T09:48:12.189028+00:00",
-  "finished_at": "2026-12-14T09:48:21+00:00",
-  "expected_date": "2026-12-14",
+  "started_at": "2026-12-15T08:24:03.205670+00:00",
+  "finished_at": "2026-12-15T08:24:16+00:00",
+  "expected_date": "2026-12-15",
   "state": "degraded",
   "sources": {
     "csi_000922_dp2": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-11",
+      "latest_date": "2026-12-14",
       "missing_dates": [
-        "2026-12-14"
+        "2026-12-15"
       ],
       "state": "stale_or_quarantined"
     },
     "csi_000015_dp2": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-11",
+      "latest_date": "2026-12-14",
       "missing_dates": [
-        "2026-12-14"
+        "2026-12-15"
       ],
       "state": "stale_or_quarantined"
     },
     "csi_000300_dp2": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-11",
+      "latest_date": "2026-12-14",
       "missing_dates": [
-        "2026-12-14"
+        "2026-12-15"
       ],
       "state": "stale_or_quarantined"
     },
     "csi_000905_dp2": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-11",
+      "latest_date": "2026-12-14",
       "missing_dates": [
-        "2026-12-14"
+        "2026-12-15"
       ],
       "state": "stale_or_quarantined"
     },
     "chinabond_cgb_10y": {
-      "added": 1,
+      "added": 0,
       "quarantined": 0,
       "latest_date": "2026-12-14",
-      "missing_dates": [],
-      "state": "current"
+      "missing_dates": [
+        "2026-12-15"
+      ],
+      "state": "stale_or_quarantined"
     },
     "tencent_sz159307_day": {
       "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-14",
+      "latest_date": "2026-12-15",
       "missing_dates": [],
       "state": "current"
     }
   },
   "errors": [],
   "calendar_refresh": {
-    "checked_on": "2026-12-14",
+    "checked_on": "2026-12-15",
     "source": "https://www.sse.com.cn/disclosure/dealinstruc/closed/",
     "state": "unchanged",
     "page_year": "2026",
     "payload_sha256": "4ff874e9b6cea5bed551ca7b02786ccb80f1ac130b1ec4c20db044fa4b5e5e0b",
-    "finished_at": "2026-12-14T09:48:13+00:00"
+    "finished_at": "2026-12-15T08:24:04+00:00"
   }
 }
