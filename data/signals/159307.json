@@ -26,5 +26,5 @@
     "dividend_sha256": "c102addbd66efd80c7259e2fa9e0ce83e5c9294d11ecffc33a631cdcc04b53c0"
   },
   "error": "SourceError: 缺少 2026-12-15 的沪深300股息率",
-  "checked_at": "2026-12-15T16:24:19+08:00"
+  "checked_at": "2026-12-15T17:59:53+08:00"
 }

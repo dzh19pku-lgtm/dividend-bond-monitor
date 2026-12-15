@@ -1,46 +1,10 @@
 {
-  "started_at": "2026-12-15T08:24:03.205670+00:00",
-  "finished_at": "2026-12-15T08:24:16+00:00",
+  "started_at": "2026-12-15T09:59:39.737616+00:00",
+  "finished_at": "2026-12-15T09:59:49+00:00",
   "expected_date": "2026-12-15",
   "state": "degraded",
   "sources": {
     "csi_000922_dp2": {
-      "added": 1,
-      "quarantined": 0,
-      "latest_date": "2026-12-14",
-      "missing_dates": [
-        "2026-12-15"
-      ],
-      "state": "stale_or_quarantined"
-    },
-    "csi_000015_dp2": {
-      "added": 1,
-      "quarantined": 0,
-      "latest_date": "2026-12-14",
-      "missing_dates": [
-        "2026-12-15"
-      ],
-      "state": "stale_or_quarantined"
-    },
-    "csi_000300_dp2": {
-      "added": 1,
-      "quarantined": 0,
-      "latest_date": "2026-12-14",
-      "missing_dates": [
-        "2026-12-15"
-      ],
-      "state": "stale_or_quarantined"
-    },
-    "csi_000905_dp2": {
-      "added": 1,
-      "quarantined": 0,
-      "latest_date": "2026-12-14",
-      "missing_dates": [
-        "2026-12-15"
-      ],
-      "state": "stale_or_quarantined"
-    },
-    "chinabond_cgb_10y": {
       "added": 0,
       "quarantined": 0,
       "latest_date": "2026-12-14",
@@ -49,8 +13,42 @@
       ],
       "state": "stale_or_quarantined"
     },
-    "tencent_sz159307_day": {
+    "csi_000015_dp2": {
+      "added": 0,
+      "quarantined": 0,
+      "latest_date": "2026-12-14",
+      "missing_dates": [
+        "2026-12-15"
+      ],
+      "state": "stale_or_quarantined"
+    },
+    "csi_000300_dp2": {
+      "added": 0,
+      "quarantined": 0,
+      "latest_date": "2026-12-14",
+      "missing_dates": [
+        "2026-12-15"
+      ],
+      "state": "stale_or_quarantined"
+    },
+    "csi_000905_dp2": {
+      "added": 0,
+      "quarantined": 0,
+      "latest_date": "2026-12-14",
+      "missing_dates": [
+        "2026-12-15"
+      ],
+      "state": "stale_or_quarantined"
+    },
+    "chinabond_cgb_10y": {
       "added": 1,
+      "quarantined": 0,
+      "latest_date": "2026-12-15",
+      "missing_dates": [],
+      "state": "current"
+    },
+    "tencent_sz159307_day": {
+      "added": 0,
       "quarantined": 0,
       "latest_date": "2026-12-15",
       "missing_dates": [],
