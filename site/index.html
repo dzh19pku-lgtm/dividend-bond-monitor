@@ -5,7 +5,8 @@
   <meta name="description" content="红利指数股息率与中国10年期国债收益率日频研究看板，来源透明，保留数据可用时间。">
   <title>息差观察 · 红利股债研究</title>
   <link rel="stylesheet" href="styles.css">
-  <script type="module" src="app.mjs"></script>
+  <link rel="stylesheet" href="signal.css">
+  <script type="module" src="app.mjs?v=signal-1"></script>
 </head>
 <body>
 <aside class="sidebar">
@@ -17,7 +18,34 @@
 <main>
   <header><div class="breadcrumb">研究工作台 <span>/</span> 股债收益差</div><div class="header-right"><span id="header-status" class="badge">正在读取数据</span><button id="refresh" class="icon-button" aria-label="重新读取数据">↻</button></div></header>
   <div class="content">
-    <section class="heading"><div><div class="eyebrow">DIVIDEND YIELD MONITOR</div><h1>红利资产的收益锚</h1><p>观察股息与国债利率之间的距离，追踪相对估值的变化。</p></div><a id="export" class="button" href="#" download>↓ 下载研究数据</a></section>
+    <section class="panel daily" id="daily" aria-labelledby="daily-title">
+      <div class="daily-head">
+        <div><h1 id="daily-title">沪深300息差 <span>·</span> 博时红利低波100 ETF <small>159307</small></h1>
+          <div id="daily-time">正在读取交易日数据…</div>
+        </div>
+        <div id="daily-state" class="badge" role="status">读取中</div>
+      </div>
+      <div class="daily-grid">
+        <div>股债息差 · 百分点<strong id="daily-spread">—</strong></div>
+        <div>沪深300股息率 · 韭圈儿<strong id="daily-dividend">—</strong></div>
+        <div>中债国债 · 10年<strong id="daily-bond">—</strong></div>
+        <div>159307 收盘 · 元<strong id="daily-close">—</strong></div>
+      </div>
+      <div id="daily-note"></div>
+      <div class="daily-links">
+        <details id="daily-history">
+          <summary>查看每日记录</summary>
+          <div class="daily-table">
+            <table>
+              <thead><tr><th>交易日</th><th>股息率</th><th>国债</th><th>息差（百分点）</th><th>ETF 收盘</th><th>模型状态</th><th>计算时间（北京）</th></tr></thead>
+              <tbody id="daily-rows"></tbody>
+            </table>
+          </div>
+        </details>
+        <a href="?view=listing&amp;index=000300#etf-comparison">上市以来双轴图 ↗</a>
+      </div>
+    </section>
+    <section class="heading"><div><h2>指数估值 · 中证官方 D/P2</h2><p>采用所选指数的官方股息率，与上方沪深300模型口径不同。</p></div><a id="export" class="button" href="#" download>↓ 下载官方口径数据</a></section>
     <div id="error" class="notice danger" role="alert" hidden></div>
     <div id="quality" class="notice" role="status">正在读取本地数据与交易日历…</div>
     <section class="metrics" aria-label="最新核心指标">

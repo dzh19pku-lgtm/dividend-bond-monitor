@@ -38,6 +38,35 @@ test('实际生成文件可被前端读取，CSV 与 JSON 同日同数',()=>{
   }
 });
 import {compareETF} from '../site/data-utils.mjs';
+import {extendListing, modelStatus, validateDays} from '../site/signal.mjs';
+
+test('沪深300模型区分持有、补录和待采集，拒绝错日或错值',()=>{
+  const row = {trade_date:'2026-12-15', computed_at:'2026-12-15T18:46:55+08:00',
+    status:'confirmed', dividend_percent:3.0971, bond_percent:1.501, spread_pp:1.5961,
+    target:1, action:'HOLD'};
+  assert.equal(modelStatus(validateDays([row])[0]), '维持满仓');
+  assert.equal(modelStatus({...row,status:'backfill',action:null}), '事后补录');
+  assert.equal(modelStatus(undefined), '等待数据');
+  assert.throws(()=>validateDays([row,row]));
+  assert.throws(()=>validateDays([{...row,trade_date:'2026-12-14'}]));
+  assert.throws(()=>validateDays([{...row,spread_pp:0.015961}]));
+});
+
+test('上市以来沪深300双轴图追加实际交易日，保留缺口且不串入中证红利',()=>{
+  const snapshot = JSON.parse(readFileSync(new URL('../site/snapshots/listing-159307-hs300.json',import.meta.url),'utf8'));
+  const manifest = JSON.parse(readFileSync(new URL('../site/data/manifest.json',import.meta.url),'utf8'));
+  if (!manifest.expected_date) {
+    assert.equal(manifest.hs300_signal, undefined);
+    return;
+  }
+  const days = validateDays(manifest.hs300_signal.days);
+  const combined = extendListing(snapshot, days);
+  assert.equal(combined.at(-1).trade_date, manifest.expected_date);
+  assert.equal(combined.length, snapshot.rows.length + days.length);
+  assert.equal(extendListing({...snapshot,index_code:'000922'}, days),snapshot.rows);
+  const split = [days[0], {spread_pp:null,etf_close:1}, days.at(-1)];
+  assert.equal(compareETF(split).changes.n, 0);
+});
 test('ETF相关性仅使用同日，缺口两侧不计算日变动',()=>{
   const rows=[[1,3],[2,2],[null,9],[4,1],[5,0.5]].map(([spread_pp,etf_close])=>({spread_pp,etf_close}));
   const result=compareETF(rows);

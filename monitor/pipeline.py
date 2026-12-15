@@ -10,6 +10,7 @@ from .sources import fetch_csi, fetch_bond, fetch_etf, SourceError, utc_now
 from .store import Store, write_json, atomic_text
 from .analytics import aligned_rows
 from .calendar_refresh import refresh_calendar
+from .signals import START, read_history
 
 LOG = logging.getLogger(__name__)
 
@@ -76,6 +77,26 @@ def csv_text(rows):
     writer.writerows(rows)
     return "\ufeff" + stream.getvalue()
 
+def model_days(data_root, latest, calendar, expected):
+    """Keep signal inputs frozen and join the ETF on the full trading calendar."""
+    history, _ = read_history(data_root / "signals")
+    fields = ("status", "computed_at", "dividend_percent", "bond_percent", "spread_pp",
+              "action", "target", "next_trade_date")
+    rows = []
+    for day in calendar.sessions(START, expected)[1:]:
+        record = history.get(day)
+        bar = latest.get((ETF_SERIES, day))
+        bond = latest.get((BOND_SERIES, day))
+        if record:
+            row = {name: record[name] for name in fields}
+        else:
+            row = {"status": "pending", "dividend_percent": None, "spread_pp": None,
+                   "bond_percent": bond["value"] if bond else None}
+        row.update(trade_date=day, etf_close=bar["value"] if bar else None)
+        rows.append(row)
+    return rows
+
+
 def build(data_root=ROOT / "data", site_root=ROOT / "site", now=None, as_of=None):
     now = now or datetime.now(timezone.utc)
     if as_of:
@@ -111,6 +132,13 @@ def build(data_root=ROOT / "data", site_root=ROOT / "site", now=None, as_of=None
                       key=lambda r: r["trade_date"])
     manifest["etf"] = {"code": "159307", "name": "博时中证红利低波动100ETF",
                        "latest_date": etf_rows[-1]["trade_date"] if etf_rows else None, "rows": len(etf_rows)}
+    if not as_of and expected and expected > START and signal_file.exists():
+        signal = json.loads(signal_file.read_text(encoding="utf-8"))
+        manifest["hs300_signal"] = {
+            "days": model_days(data_root, latest, calendar, expected),
+            "checked_at": signal.get("checked_at"),
+            "error": signal.get("error") if signal.get("expected_date") == expected else None,
+        }
     etf_fields = ["trade_date", "open", "high", "low", "close", "unit", "source_id", "definition_id",
                   "observed_at", "available_at", "revision", "payload_sha256", "source_url"]
     stream = StringIO(newline="")

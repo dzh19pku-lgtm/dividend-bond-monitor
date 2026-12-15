@@ -40,10 +40,16 @@ class SignalTests(TestCase):
         self.assertEqual((record["spread_pp"], record["action"]), (1.7347, "HOLD"))
         self.assertIsNone(record["event_id"])
         output = self.root / "site"
-        build(self.root, output, now=self.now)
+        manifest = build(self.root, output, now=self.now)
+        daily = manifest["hs300_signal"]["days"]
+        self.assertEqual(len(daily), 1)
+        self.assertEqual(daily[0]["spread_pp"], 1.7347)
+        self.assertEqual(daily[0]["action"], "HOLD")
+        self.assertIsNone(daily[0]["etf_close"])
         path = output / "data/159307-signal.json"
         self.assertEqual(json.loads(path.read_text(encoding="utf-8")), status)
-        build(self.root, output, as_of="2026-12-10T20:00:00+08:00")
+        past = build(self.root, output, as_of="2026-12-10T20:00:00+08:00")
+        self.assertNotIn("hs300_signal", past)
         self.assertFalse(path.exists())
 
     def test_sell_weekend_equality_then_buy_once(self):
@@ -80,6 +86,10 @@ class SignalTests(TestCase):
         self.assertEqual(pending["state"], "pending")
         self.assertIsNone(pending["record"])
         self.assertEqual(pending["last_record"]["trade_date"], self.day)
+        days = build(self.root, self.root / "site", now=self.now)["hs300_signal"]["days"]
+        self.assertEqual([r["trade_date"] for r in days], [self.day, "2026-12-14"])
+        self.assertIsNone(days[-1]["spread_pp"])
+        self.assertEqual(days[-1]["status"], "pending")
 
     def test_late_data_cannot_generate_a_past_sell(self):
         self.now = datetime(2026, 12, 12, 10, tzinfo=SH)

@@ -1,0 +1,51 @@
+.daily {
+  padding: 22px 25px 14px;
+  border-color: #2f4a50;
+  background: linear-gradient(112deg, #14282e, #141c29 56%);
+  scroll-margin-top: 12px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.daily-head, .daily-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.daily h1 {font-size: 19px; letter-spacing: 0; margin: 0 0 5px}
+.daily h1 span, .daily h1 small {color: #9bb1c3}
+.daily h1 small {font: 14px Consolas, monospace}
+#daily-state {font-size: 13px; padding: 6px 12px}
+#daily-time, #daily-note, .daily-grid {color: #a4b6c9; font-size: 12px}
+.daily-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 22px 0 10px;
+}
+.daily-grid strong {
+  display: block;
+  font: 500 clamp(22px, 2.2vw, 34px)/1.5 Consolas, monospace;
+  letter-spacing: -.6px;
+  color: var(--text);
+}
+#daily-spread, .daily-links a, .daily summary {color: var(--teal)}
+#daily-close {color: var(--gold)}
+.daily-links {position: relative; margin-top: 14px; border-top: 1px solid #2c404a; padding-top: 12px}
+.daily-links a {position: absolute; top: 12px; right: 0}
+.daily details {width: 100%; margin: 0; padding: 0; border: 0}
+.daily summary {width: fit-content; cursor: pointer; font-size: 13px}
+.daily-table {overflow-x: auto; max-height: 330px; margin-top: 12px}
+.daily table {width: 100%; border-collapse: collapse; white-space: nowrap; font-size: 12px}
+.daily th, .daily td {padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line)}
+.daily th {position: sticky; top: 0; background: var(--panel); color: #acbed0; font-weight: 500}
+.daily th:first-child, .daily td:first-child {text-align: left; padding-left: 0}
+.daily td:nth-child(4) {color: var(--teal)}
+@media (max-width: 960px) {
+  .daily-grid {grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 15px}
+  .daily {padding: 16px}
+  .daily h1 {font-size: 16px}
+  .daily-grid strong {font-size: 24px}
+  .daily-grid, .daily-links a, .daily summary {font-size: 11px}
+}

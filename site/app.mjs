@@ -1,4 +1,6 @@
 import {formatNumber as fmt,validateManifest,validateSeries,expectedDate,selectRange,decisionText,compareETF} from './data-utils.mjs';
+import {extendListing, renderDaily, renderHistory, validateDays} from './signal.mjs';
+let modelDays = [], modelError = '';
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 let manifest, selected=params.get('index')==='000300'?'000300':'000922', range='all', rows=[], loadId=0;
@@ -15,7 +17,8 @@ function updateState(){
   const item=manifest.indexes.find(i=>i.code===selected), current=item?.latest, expected=expectedDate(manifest.calendar);
   if(!item) return;
   const isCurrent=expected && current?.trade_date===expected;
-  $('header-status').textContent=isCurrent?'已匹配最近收盘日':'数据待更新';$('header-status').className=`badge ${isCurrent?'':'warning'}`;
+  renderDaily(modelDays, expected, modelError);
+  $('header-status').textContent=isCurrent?'官方 D/P2 已更新':'官方 D/P2 待更新';$('header-status').className=`badge ${isCurrent?'':'warning'}`;
   $('quality').className=`notice ${isCurrent&&!item.missing_dates.length?'good':''}`;
   const runBad=['degraded','error','not_run'].includes(manifest.run.state);
   $('quality').textContent=!expected?'交易日历超出已核验年份，无法判断最新交易日。':!isCurrent?`应更新至 ${expected}；最新共同日期 ${current?.trade_date??'NA'}。股息率 ${item.dividend_latest_date??'NA'} / 国债 ${item.bond_latest_date??'NA'}，未对缺失日期进行填充。`:`同日匹配 ${expected} · ${item.matched_rows} 个共同观测日。${item.missing_dates.length?`历史缺失 ${item.missing_dates.length} 日（${item.missing_dates.slice(0,3).join('、')}），图中保留断点。`:''}${runBad?'最近采集存在失败，请查看来源详情。':'股息率采用官方 D/P2 替代口径；历史发布时间未知。'}`;
@@ -26,7 +29,7 @@ async function selectIndex(code){
   for(const button of document.querySelectorAll('#index-nav button')){button.classList.toggle('active',button.dataset.code===code);button.setAttribute('aria-pressed',button.dataset.code===code);}
   try{
     const [data,historical]=await Promise.all([
-      readJSON(`data/${code}.json`).then(validateSeries),
+      readJSON(`data/${code}.json?v=${encodeURIComponent(manifest.generated_at)}`).then(validateSeries),
       listingRequested && listingFiles[code] ? loadListing(code) : null
     ]);
     if(ticket!==loadId)return;
@@ -107,8 +110,9 @@ function renderCharts(){const data=selectRange(rows,range);$('coverage').textCon
   $('etf-basis').hidden=!listingFiles[selected];
   $('etf-official').href=`?index=${selected}#etf-comparison`;
   const indexName=manifest?.indexes.find(i=>i.code===selected)?.name??selected;
-  $('etf-method').textContent=listing?`上市以来 · 研究快照。息差为韭圈儿${indexName}股息率减中债 10 年期国债收益率；股息率口径尚未验证为 TTM。单日股息率变动超过 0.5 个百分点时，该日息差留空。`:'日频监控 · 所选指数官方 D/P2 减中债 10 年期国债收益率。';
-  const chartData=listing?selectRange(listingSnapshot?.rows??[],range):data;
+  $('etf-method').textContent=listing?`上市以来 · ${selected==='000300'?'历史快照与每日记录':'研究快照'}。息差为韭圈儿${indexName}股息率减中债 10 年期国债收益率，股息率口径尚未验证为 TTM。单日股息率变动超过 0.5 个百分点时，该日息差留空。`:'日频监控 · 所选指数官方 D/P2 减中债 10 年期国债收益率。';
+  const listingRows = listingSnapshot ? extendListing(listingSnapshot, modelDays) : [];
+  const chartData=listing?selectRange(listingRows,range):data;
   const comparison=compareETF(chartData);
   const latest=manifest?.etf?.latest_date;
   const expected=manifest && expectedDate(manifest.calendar);
@@ -121,10 +125,52 @@ function renderCharts(){const data=selectRange(rows,range);$('coverage').textCon
     {key:'etf_close',axis:'right',label:'159307 收盘',unit:'元/份',digits:3,color:'#d7b47b'}
   ],285);
 }
-async function load(){try{manifest=validateManifest(await readJSON('data/manifest.json'));$('index-nav').replaceChildren();for(const item of manifest.indexes){const button=document.createElement('button');button.dataset.code=item.code;button.append(document.createTextNode(item.name));const code=document.createElement('span');code.textContent=item.code;button.append(code);button.onclick=()=>selectIndex(item.code);$('index-nav').append(button);}await selectIndex(selected);}catch(error){showError(error);}}
+async function load(){
+  $('refresh').disabled = true;
+  try {
+    manifest = validateManifest(await readJSON('data/manifest.json?at=' + Date.now()));
+    modelDays = [];
+    modelError = manifest.hs300_signal?.error || '';
+    try {
+      modelDays = validateDays(manifest.hs300_signal?.days ?? []);
+    } catch (error) {
+      modelError = error.message;
+    }
+    renderHistory(modelDays);
+    renderDaily(modelDays, expectedDate(manifest.calendar), modelError);
+    $('index-nav').replaceChildren();
+    for(const item of manifest.indexes){
+      const button=document.createElement('button');
+      button.dataset.code=item.code;
+      button.append(document.createTextNode(item.name));
+      const code=document.createElement('span');
+      code.textContent=item.code;
+      button.append(code);
+      button.onclick=()=>selectIndex(item.code);
+      $('index-nav').append(button);
+    }
+    await selectIndex(selected);
+  } catch(error) {
+    manifest = null;
+    renderDaily([], null, '未能读取最新数据，请刷新重试。');
+    renderHistory([]);
+    showError(error);
+  } finally {
+    $('refresh').disabled = false;
+  }
+}
 $('refresh').onclick=load;
 for(const button of document.querySelectorAll('#range-buttons button'))button.onclick=()=>{range=button.dataset.years;for(const other of document.querySelectorAll('#range-buttons button'))other.classList.toggle('active',other===button);renderCharts();};
 setInterval(updateState,60000);
+function refreshIfOutdated() {
+  if (document.hidden || $('refresh').disabled) return;
+  const expected = manifest && expectedDate(manifest.calendar);
+  const day = modelDays.at(-1);
+  if (!manifest || !day || day.trade_date !== expected || day.status === 'pending' ||
+      manifest.indexes.some(item => item.latest?.trade_date !== expected)) load();
+}
+document.addEventListener('visibilitychange', refreshIfOutdated);
+setInterval(refreshIfOutdated, 5 * 60 * 1000);
 async function loadListing(code){
   try{
     const snapshot=await readJSON(`snapshots/${listingFiles[code]}`);
