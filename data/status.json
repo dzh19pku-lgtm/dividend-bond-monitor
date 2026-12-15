@@ -1,44 +1,36 @@
 {
-  "started_at": "2026-12-15T10:46:42.970333+00:00",
-  "finished_at": "2026-12-15T10:46:52+00:00",
+  "started_at": "2026-12-15T12:43:28.302300+00:00",
+  "finished_at": "2026-12-15T12:43:35+00:00",
   "expected_date": "2026-12-15",
-  "state": "degraded",
+  "state": "current",
   "sources": {
     "csi_000922_dp2": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-14",
-      "missing_dates": [
-        "2026-12-15"
-      ],
-      "state": "stale_or_quarantined"
+      "latest_date": "2026-12-15",
+      "missing_dates": [],
+      "state": "current"
     },
     "csi_000015_dp2": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-14",
-      "missing_dates": [
-        "2026-12-15"
-      ],
-      "state": "stale_or_quarantined"
+      "latest_date": "2026-12-15",
+      "missing_dates": [],
+      "state": "current"
     },
     "csi_000300_dp2": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-14",
-      "missing_dates": [
-        "2026-12-15"
-      ],
-      "state": "stale_or_quarantined"
+      "latest_date": "2026-12-15",
+      "missing_dates": [],
+      "state": "current"
     },
     "csi_000905_dp2": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-14",
-      "missing_dates": [
-        "2026-12-15"
-      ],
-      "state": "stale_or_quarantined"
+      "latest_date": "2026-12-15",
+      "missing_dates": [],
+      "state": "current"
     },
     "chinabond_cgb_10y": {
       "added": 0,
