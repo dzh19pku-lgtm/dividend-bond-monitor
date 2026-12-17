@@ -1,59 +1,59 @@
 {
-  "started_at": "2026-12-16T21:41:24.744259+00:00",
-  "finished_at": "2026-12-16T21:41:32+00:00",
-  "expected_date": "2026-12-16",
+  "started_at": "2026-12-17T17:08:50.152697+00:00",
+  "finished_at": "2026-12-17T17:09:02+00:00",
+  "expected_date": "2026-12-17",
   "state": "current",
   "sources": {
     "csi_000922_dp2": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-16",
+      "latest_date": "2026-12-17",
       "missing_dates": [],
       "state": "current"
     },
     "csi_000015_dp2": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-16",
+      "latest_date": "2026-12-17",
       "missing_dates": [],
       "state": "current"
     },
     "csi_000300_dp2": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-16",
+      "latest_date": "2026-12-17",
       "missing_dates": [],
       "state": "current"
     },
     "csi_000905_dp2": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-16",
+      "latest_date": "2026-12-17",
       "missing_dates": [],
       "state": "current"
     },
     "chinabond_cgb_10y": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-16",
+      "latest_date": "2026-12-17",
       "missing_dates": [],
       "state": "current"
     },
     "tencent_sz159307_day": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-16",
+      "latest_date": "2026-12-17",
       "missing_dates": [],
       "state": "current"
     }
   },
   "errors": [],
   "calendar_refresh": {
-    "checked_on": "2026-12-17",
+    "checked_on": "2026-12-18",
     "source": "https://www.sse.com.cn/disclosure/dealinstruc/closed/",
     "state": "unchanged",
     "page_year": "2026",
     "payload_sha256": "4ff874e9b6cea5bed551ca7b02786ccb80f1ac130b1ec4c20db044fa4b5e5e0b",
-    "finished_at": "2026-12-16T20:12:28+00:00"
+    "finished_at": "2026-12-17T17:08:51+00:00"
   }
 }
