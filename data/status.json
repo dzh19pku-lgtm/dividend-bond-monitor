@@ -1,59 +1,56 @@
 {
-  "started_at": "2026-12-17T18:23:21.500885+00:00",
-  "finished_at": "2026-12-17T18:23:27+00:00",
-  "expected_date": "2026-12-17",
-  "state": "current",
+  "started_at": "2026-12-18T16:39:47.375180+00:00",
+  "finished_at": "2026-12-18T16:40:27+00:00",
+  "expected_date": "2026-12-18",
+  "state": "degraded",
   "sources": {
     "csi_000922_dp2": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-17",
+      "latest_date": "2026-12-18",
       "missing_dates": [],
       "state": "current"
     },
     "csi_000015_dp2": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-17",
+      "latest_date": "2026-12-18",
       "missing_dates": [],
       "state": "current"
     },
     "csi_000300_dp2": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-17",
+      "latest_date": "2026-12-18",
       "missing_dates": [],
       "state": "current"
     },
     "csi_000905_dp2": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-17",
+      "latest_date": "2026-12-18",
       "missing_dates": [],
       "state": "current"
     },
     "chinabond_cgb_10y": {
-      "added": 0,
-      "quarantined": 0,
-      "latest_date": "2026-12-17",
-      "missing_dates": [],
-      "state": "current"
+      "state": "error",
+      "error": "SourceError: ConnectionError: https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery"
     },
     "tencent_sz159307_day": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-17",
+      "latest_date": "2026-12-18",
       "missing_dates": [],
       "state": "current"
     }
   },
   "errors": [],
   "calendar_refresh": {
-    "checked_on": "2026-12-18",
+    "checked_on": "2026-12-19",
     "source": "https://www.sse.com.cn/disclosure/dealinstruc/closed/",
     "state": "unchanged",
     "page_year": "2026",
     "payload_sha256": "4ff874e9b6cea5bed551ca7b02786ccb80f1ac130b1ec4c20db044fa4b5e5e0b",
-    "finished_at": "2026-12-17T17:08:51+00:00"
+    "finished_at": "2026-12-18T16:39:49+00:00"
   }
 }
