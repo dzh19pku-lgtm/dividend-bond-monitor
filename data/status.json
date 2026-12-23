@@ -1,54 +1,46 @@
 {
-  "started_at": "2026-12-23T11:38:54.700669+00:00",
-  "finished_at": "2026-12-23T11:39:08+00:00",
+  "started_at": "2026-12-23T17:46:59.162528+00:00",
+  "finished_at": "2026-12-23T17:47:12+00:00",
   "expected_date": "2026-12-23",
-  "state": "degraded",
+  "state": "current",
   "sources": {
     "csi_000922_dp2": {
-      "added": 0,
-      "quarantined": 0,
-      "latest_date": "2026-12-22",
-      "missing_dates": [
-        "2026-12-23"
-      ],
-      "state": "stale_or_quarantined"
-    },
-    "csi_000015_dp2": {
-      "added": 0,
-      "quarantined": 0,
-      "latest_date": "2026-12-22",
-      "missing_dates": [
-        "2026-12-23"
-      ],
-      "state": "stale_or_quarantined"
-    },
-    "csi_000300_dp2": {
-      "added": 0,
-      "quarantined": 0,
-      "latest_date": "2026-12-22",
-      "missing_dates": [
-        "2026-12-23"
-      ],
-      "state": "stale_or_quarantined"
-    },
-    "csi_000905_dp2": {
-      "added": 0,
-      "quarantined": 0,
-      "latest_date": "2026-12-22",
-      "missing_dates": [
-        "2026-12-23"
-      ],
-      "state": "stale_or_quarantined"
-    },
-    "chinabond_cgb_10y": {
       "added": 1,
       "quarantined": 0,
       "latest_date": "2026-12-23",
       "missing_dates": [],
       "state": "current"
     },
-    "tencent_sz159307_day": {
+    "csi_000015_dp2": {
       "added": 1,
+      "quarantined": 0,
+      "latest_date": "2026-12-23",
+      "missing_dates": [],
+      "state": "current"
+    },
+    "csi_000300_dp2": {
+      "added": 1,
+      "quarantined": 0,
+      "latest_date": "2026-12-23",
+      "missing_dates": [],
+      "state": "current"
+    },
+    "csi_000905_dp2": {
+      "added": 1,
+      "quarantined": 0,
+      "latest_date": "2026-12-23",
+      "missing_dates": [],
+      "state": "current"
+    },
+    "chinabond_cgb_10y": {
+      "added": 0,
+      "quarantined": 0,
+      "latest_date": "2026-12-23",
+      "missing_dates": [],
+      "state": "current"
+    },
+    "tencent_sz159307_day": {
+      "added": 0,
       "quarantined": 0,
       "latest_date": "2026-12-23",
       "missing_dates": [],
@@ -57,11 +49,11 @@
   },
   "errors": [],
   "calendar_refresh": {
-    "checked_on": "2026-12-23",
+    "checked_on": "2026-12-24",
     "source": "https://www.sse.com.cn/disclosure/dealinstruc/closed/",
     "state": "unchanged",
     "page_year": "2026",
     "payload_sha256": "4ff874e9b6cea5bed551ca7b02786ccb80f1ac130b1ec4c20db044fa4b5e5e0b",
-    "finished_at": "2026-12-22T17:53:54+00:00"
+    "finished_at": "2026-12-23T17:47:01+00:00"
   }
 }
