@@ -1,32 +1,32 @@
 {
-  "started_at": "2026-12-23T17:46:59.162528+00:00",
-  "finished_at": "2026-12-23T17:47:12+00:00",
+  "started_at": "2026-12-23T18:57:17.187517+00:00",
+  "finished_at": "2026-12-23T18:57:25+00:00",
   "expected_date": "2026-12-23",
   "state": "current",
   "sources": {
     "csi_000922_dp2": {
-      "added": 1,
+      "added": 0,
       "quarantined": 0,
       "latest_date": "2026-12-23",
       "missing_dates": [],
       "state": "current"
     },
     "csi_000015_dp2": {
-      "added": 1,
+      "added": 0,
       "quarantined": 0,
       "latest_date": "2026-12-23",
       "missing_dates": [],
       "state": "current"
     },
     "csi_000300_dp2": {
-      "added": 1,
+      "added": 0,
       "quarantined": 0,
       "latest_date": "2026-12-23",
       "missing_dates": [],
       "state": "current"
     },
     "csi_000905_dp2": {
-      "added": 1,
+      "added": 0,
       "quarantined": 0,
       "latest_date": "2026-12-23",
       "missing_dates": [],
