@@ -1,59 +1,51 @@
 {
-  "started_at": "2026-12-24T17:36:31.897602+00:00",
-  "finished_at": "2026-12-24T17:36:41+00:00",
+  "started_at": "2026-12-24T18:40:41.982275+00:00",
+  "finished_at": "2026-12-24T18:40:50+00:00",
   "expected_date": "2026-12-24",
   "state": "current",
   "sources": {
     "csi_000922_dp2": {
-      "added": 1,
+      "added": 0,
       "quarantined": 0,
       "latest_date": "2026-12-24",
       "missing_dates": [],
       "state": "current"
     },
     "csi_000015_dp2": {
-      "added": 1,
+      "added": 0,
       "quarantined": 0,
       "latest_date": "2026-12-24",
       "missing_dates": [],
       "state": "current"
     },
     "csi_000300_dp2": {
-      "added": 1,
+      "added": 0,
       "quarantined": 0,
       "latest_date": "2026-12-24",
       "missing_dates": [],
       "state": "current"
     },
     "csi_000905_dp2": {
-      "added": 1,
+      "added": 0,
       "quarantined": 0,
       "latest_date": "2026-12-24",
       "missing_dates": [],
       "state": "current"
     },
     "chinabond_cgb_10y": {
-      "added": 1,
+      "added": 0,
       "quarantined": 0,
       "latest_date": "2026-12-24",
       "missing_dates": [],
       "state": "current"
     },
     "tencent_sz159307_day": {
-      "added": 1,
+      "added": 0,
       "quarantined": 0,
       "latest_date": "2026-12-24",
       "missing_dates": [],
       "state": "current"
     }
   },
-  "errors": [],
-  "calendar_refresh": {
-    "checked_on": "2026-12-25",
-    "source": "https://www.sse.com.cn/disclosure/dealinstruc/closed/",
-    "state": "added",
-    "page_year": "2027",
-    "payload_sha256": "c5b1e612338c221c3d98798a41aa2ecd13da654788b2235b842ac84bee84f6f3",
-    "finished_at": "2026-12-24T17:36:34+00:00"
-  }
+  "errors": []
 }
