@@ -1,54 +1,46 @@
 {
-  "started_at": "2026-12-25T11:34:09.544269+00:00",
-  "finished_at": "2026-12-25T11:34:26+00:00",
+  "started_at": "2026-12-25T17:31:36.788327+00:00",
+  "finished_at": "2026-12-25T17:31:47+00:00",
   "expected_date": "2026-12-25",
-  "state": "degraded",
+  "state": "current",
   "sources": {
     "csi_000922_dp2": {
-      "added": 0,
-      "quarantined": 0,
-      "latest_date": "2026-12-24",
-      "missing_dates": [
-        "2026-12-25"
-      ],
-      "state": "stale_or_quarantined"
-    },
-    "csi_000015_dp2": {
-      "added": 0,
-      "quarantined": 0,
-      "latest_date": "2026-12-24",
-      "missing_dates": [
-        "2026-12-25"
-      ],
-      "state": "stale_or_quarantined"
-    },
-    "csi_000300_dp2": {
-      "added": 0,
-      "quarantined": 0,
-      "latest_date": "2026-12-24",
-      "missing_dates": [
-        "2026-12-25"
-      ],
-      "state": "stale_or_quarantined"
-    },
-    "csi_000905_dp2": {
-      "added": 0,
-      "quarantined": 0,
-      "latest_date": "2026-12-24",
-      "missing_dates": [
-        "2026-12-25"
-      ],
-      "state": "stale_or_quarantined"
-    },
-    "chinabond_cgb_10y": {
       "added": 1,
       "quarantined": 0,
       "latest_date": "2026-12-25",
       "missing_dates": [],
       "state": "current"
     },
-    "tencent_sz159307_day": {
+    "csi_000015_dp2": {
       "added": 1,
+      "quarantined": 0,
+      "latest_date": "2026-12-25",
+      "missing_dates": [],
+      "state": "current"
+    },
+    "csi_000300_dp2": {
+      "added": 1,
+      "quarantined": 0,
+      "latest_date": "2026-12-25",
+      "missing_dates": [],
+      "state": "current"
+    },
+    "csi_000905_dp2": {
+      "added": 1,
+      "quarantined": 0,
+      "latest_date": "2026-12-25",
+      "missing_dates": [],
+      "state": "current"
+    },
+    "chinabond_cgb_10y": {
+      "added": 0,
+      "quarantined": 0,
+      "latest_date": "2026-12-25",
+      "missing_dates": [],
+      "state": "current"
+    },
+    "tencent_sz159307_day": {
+      "added": 0,
       "quarantined": 0,
       "latest_date": "2026-12-25",
       "missing_dates": [],
