@@ -4,25 +4,25 @@
   "index": "000300.SH",
   "dividend_source": "https://ai2.jiucaishuo.com/api/index-valuation/history?code=000300.SH&metric=xilv&years2=10",
   "bond_series": "chinabond_cgb_10y",
-  "expected_date": "2026-12-25",
+  "expected_date": "2026-12-28",
   "state": "confirmed",
   "record": {
-    "trade_date": "2026-12-25",
-    "computed_at": "2026-12-25T19:34:29+08:00",
+    "trade_date": "2026-12-28",
+    "computed_at": "2026-12-28T21:39:57+08:00",
     "status": "confirmed",
-    "dividend_percent": 2.9602,
-    "previous_dividend_percent": 2.9572,
-    "bond_percent": 1.5497,
-    "spread_pp": 1.4105,
+    "dividend_percent": 2.9397,
+    "previous_dividend_percent": 2.9602,
+    "bond_percent": 1.5456,
+    "spread_pp": 1.3941,
     "before": 1,
     "target": 1,
     "action": "HOLD",
-    "next_trade_date": "2026-12-28",
+    "next_trade_date": "2026-12-29",
     "event_id": null,
-    "bond_observed_at": "2026-12-25T11:34:24+00:00",
+    "bond_observed_at": "2026-12-28T13:39:53+00:00",
     "bond_revision": 1,
-    "dividend_observed_at": "2026-12-25T11:34:29+00:00",
-    "dividend_sha256": "fd2315d71d3169fb5412026244f910639e6c51a0084c72a7ec218f8df748a151"
+    "dividend_observed_at": "2026-12-28T13:39:57+00:00",
+    "dividend_sha256": "2824509d9160c400fd8bb34de2938bebe82758e381382b3d5e4fc66b6e230dbb"
   },
-  "checked_at": "2026-12-26T03:17:48+08:00"
+  "checked_at": "2026-12-28T21:39:57+08:00"
 }
