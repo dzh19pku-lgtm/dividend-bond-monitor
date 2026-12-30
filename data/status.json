@@ -1,48 +1,48 @@
 {
-  "started_at": "2026-12-29T20:45:58.083300+00:00",
-  "finished_at": "2026-12-29T20:46:06+00:00",
-  "expected_date": "2026-12-29",
+  "started_at": "2026-12-30T18:20:47.191553+00:00",
+  "finished_at": "2026-12-30T18:20:53+00:00",
+  "expected_date": "2026-12-30",
   "state": "current",
   "sources": {
     "csi_000922_dp2": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-29",
+      "latest_date": "2026-12-30",
       "missing_dates": [],
       "state": "current"
     },
     "csi_000015_dp2": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-29",
+      "latest_date": "2026-12-30",
       "missing_dates": [],
       "state": "current"
     },
     "csi_000300_dp2": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-29",
+      "latest_date": "2026-12-30",
       "missing_dates": [],
       "state": "current"
     },
     "csi_000905_dp2": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-29",
+      "latest_date": "2026-12-30",
       "missing_dates": [],
       "state": "current"
     },
     "chinabond_cgb_10y": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-29",
+      "latest_date": "2026-12-30",
       "missing_dates": [],
       "state": "current"
     },
     "tencent_sz159307_day": {
-      "added": 0,
+      "added": 1,
       "quarantined": 0,
-      "latest_date": "2026-12-29",
+      "latest_date": "2026-12-30",
       "missing_dates": [],
       "state": "current"
     }
