@@ -6,6 +6,8 @@ on:
     - cron: '5 11 * * 1-5'
     - cron: '10 12 * * 1-5'
     - cron: '10 13 * * 1-5'
+    # 08:14 北京时间，Windows 未完成盘前检查时兜底。
+    - cron: '14 0 * * 1-5'
   workflow_dispatch:
     inputs:
       bootstrap:
@@ -49,7 +51,35 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Verify data logic before collection
         run: python -m unittest discover -s tests -v
+      - name: Check whether a pre-open retry is still needed
+        id: morning
+        if: github.event.schedule == '14 0 * * 1-5'
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          from datetime import datetime, time
+          from pathlib import Path
+          from monitor.calendar import TradingCalendar, SH
+          now = datetime.now(SH)
+          calendar = TradingCalendar()
+          retry = False
+          if time(8, 14) <= now.time() < time(9, 20) and calendar.is_session(now.date()):
+              day = calendar.expected_date(now)
+              path = Path("data/signals/159307.json")
+              snapshot = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+              row = snapshot.get("record") or {}
+              checked = snapshot.get("checked_at")
+              attempted = (snapshot.get("expected_date") == day and checked
+                           and now.replace(hour=8, minute=5, second=0, microsecond=0)
+                           <= datetime.fromisoformat(checked).astimezone(SH) <= now)
+              complete = (snapshot.get("expected_date") == row.get("trade_date") == day
+                          and snapshot.get("state") == row.get("status") in ("confirmed", "backfill")
+                          and row.get("spread_pp") is not None)
+              retry = not attempted and not complete
+          print("skip=" + str(not retry).lower())
+          PY
       - name: Collect public data
+        if: steps.morning.outputs.skip != 'true'
         id: collect
         continue-on-error: true
         env:
@@ -63,6 +93,7 @@ jobs:
           fi
       - name: Calculate 159307 signal with same-day ChinaBond data
         id: signal
+        if: steps.morning.outputs.skip != 'true'
         continue-on-error: true
         run: python -m monitor.signals
       - name: Commit validated observations and status
