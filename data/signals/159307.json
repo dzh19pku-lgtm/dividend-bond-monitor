@@ -5,26 +5,24 @@
   "dividend_source": "https://ai2.jiucaishuo.com/api/index-valuation/history?code=000300.SH&metric=xilv&years2=10",
   "bond_series": "chinabond_cgb_10y",
   "expected_date": "2026-12-30",
-  "state": "pending",
-  "record": null,
-  "last_record": {
-    "trade_date": "2026-12-29",
-    "computed_at": "2026-12-30T02:39:46+08:00",
+  "state": "backfill",
+  "record": {
+    "trade_date": "2026-12-30",
+    "computed_at": "2026-12-31T14:15:10+08:00",
     "status": "backfill",
-    "dividend_percent": 2.9351,
-    "previous_dividend_percent": 2.9397,
-    "bond_percent": 1.5313,
-    "spread_pp": 1.4038,
+    "dividend_percent": 2.8985,
+    "previous_dividend_percent": 2.9351,
+    "bond_percent": 1.5589,
+    "spread_pp": 1.3396,
     "before": 1,
     "target": 1,
     "action": null,
-    "next_trade_date": "2026-12-30",
+    "next_trade_date": "2026-12-31",
     "event_id": null,
-    "bond_observed_at": "2026-12-29T18:39:42+00:00",
+    "bond_observed_at": "2026-12-30T18:20:52+00:00",
     "bond_revision": 1,
-    "dividend_observed_at": "2026-12-29T18:39:46+00:00",
-    "dividend_sha256": "ebf190409d54dea5f86d535bd074efb35540adab6686a529bbd6541443e8667a"
+    "dividend_observed_at": "2026-12-31T06:15:10+00:00",
+    "dividend_sha256": "fe4629dc66d16a38e5fbe22623e0ed4b70e1872c0df4f555b3f7f86178c659a0"
   },
-  "error": "SourceError: 缺少 2026-12-30 的沪深300股息率",
-  "checked_at": "2026-12-31T07:21:59+08:00"
+  "checked_at": "2026-12-31T14:15:10+08:00"
 }
